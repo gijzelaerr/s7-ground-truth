@@ -36,6 +36,10 @@ LEAVES = [leaf for block in load_expected() for leaf in block["leaves"]]
         ("STRING[4]", "ab", "04026162" + "0000"),
         ("WSTRING[2]", "€", "00020001" + "20ac" + "0000"),
         ("CHAR", "ä", "e4"),
+        ("OB_ANY", -221, "ff23"),
+        ("HW_IO", 65535, "ffff"),
+        ("OPC_UA_LOCALIZEDTEXTENCODINGMASK", 5, "05"),
+        ("OPC_UA_BYTESTRINGACTUALLENGTH", 3000000251, "b2d05efb"),
     ],
 )
 def test_known_images(datatype: str, value: object, raw_hex: str) -> None:

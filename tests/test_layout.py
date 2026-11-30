@@ -16,6 +16,40 @@ def _offsets(*members: Member) -> tuple[dict[str, tuple[int, int | None]], int]:
     return {leaf.path[2:]: (leaf.byte_offset, leaf.bit) for leaf in leaves}, size  # type: ignore[misc]
 
 
+def test_system_type_layout_matches_the_real_plc() -> None:
+    # s7commplus tests/test_typeinfo.py (TestCapturedSystemTypes): the offsets browse() derived
+    # for DB_SysTypes_Std on a CPU 1512SP-1 PN FW V2.9, which a raw db_read of the DB confirmed.
+    known = {
+        "b0": (0, 0),
+        "vHwIo": (2, None),
+        "c0": (4, None),
+        "vUaMask": (5, None),
+        "vObAny": (6, None),
+        "vConnRId": (8, None),
+        "c1": (12, None),
+        "vEventAny": (14, None),
+        "vDbAny": (18, None),
+        "c2": (20, None),
+        "aHwIo[0]": (22, None),
+        "aHwIo[1]": (24, None),
+        "aHwIo[2]": (26, None),
+        "c3": (28, None),
+        "aConnRId[0]": (30, None),
+        "aConnRId[1]": (34, None),
+        "aObAny[0]": (38, None),
+        "aObAny[1]": (40, None),
+        "aUaMask[0]": (42, None),
+        "aUaMask[1]": (43, None),
+        "aUaMask[2]": (44, None),
+        "vUaLen": (46, None),
+    }
+    block = next(b for b in BLOCKS if b.name == "GT_SysTypes_Std")
+    leaves, size = flatten(block, UDTS)
+    prefix = len(block.name) + 1
+    assert {leaf.path[prefix:]: (leaf.byte_offset, leaf.bit) for leaf in leaves} == known
+    assert size == 50
+
+
 def test_e2e_layout_matches_the_s7commplus_suite() -> None:
     # tests/real_plc/support.py in s7commplus: the only layout here measured on real PLCs.
     known = {

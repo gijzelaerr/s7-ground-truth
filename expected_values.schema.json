@@ -69,7 +69,7 @@
     "member": {"type": "string", "description": "Declared member name; its comment is '<member> [<language>]'"},
     "datatype": {
      "type": "string",
-     "pattern": "^(BOOL|BYTE|WORD|DWORD|LWORD|SINT|INT|DINT|LINT|USINT|UINT|UDINT|ULINT|REAL|LREAL|CHAR|WCHAR|TIME|LTIME|S5TIME|DATE|TIME_OF_DAY|LTOD|DATE_AND_TIME|LDT|DTL|STRING\\[[0-9]+\\]|WSTRING\\[[0-9]+\\])$"
+     "pattern": "^(BOOL|BYTE|WORD|DWORD|LWORD|SINT|INT|DINT|LINT|USINT|UINT|UDINT|ULINT|REAL|LREAL|CHAR|WCHAR|TIME|LTIME|S5TIME|DATE|TIME_OF_DAY|LTOD|DATE_AND_TIME|LDT|DTL|HW_IO|DB_ANY|OB_ANY|CONN_R_ID|EVENT_ANY|OPC_UA_LOCALIZEDTEXTENCODINGMASK|OPC_UA_BYTESTRINGACTUALLENGTH|STRING\\[[0-9]+\\]|WSTRING\\[[0-9]+\\])$"
     },
     "literal": {"type": "string", "description": "The SCL start-value literal"},
     "value": {"type": ["boolean", "integer", "number", "string"]},

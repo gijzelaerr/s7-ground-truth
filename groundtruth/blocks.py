@@ -293,6 +293,40 @@ _SCRATCH = _seq(
 )
 
 
+# S7-1500 system types. Members, types and start values are those of the two test DBs in
+# s7commplus #192 (DB_SysTypeArrays and DB_SysTypes_Std), which TIA compiled and a CPU 1512SP-1 PN
+# FW V2.9 browsed; only the DB names differ.
+_SYSTYPE_ARRAYS = _seq(
+    Member("aHwIo", Arr(((0, 2),), E("HW_IO")), [201, 202, 203]),
+    Member("aDbAny", Arr(((0, 1),), E("DB_ANY")), [211, 212]),
+    Member("aObAny", Arr(((0, 1),), E("OB_ANY")), [-221, 222]),
+    Member("aConnRId", Arr(((0, 1),), E("CONN_R_ID")), [231, 232]),
+    Member("aEventAny", Arr(((1, 2),), E("EVENT_ANY")), [241, 242]),
+    Member("aUaMask", Arr(((0, 2),), E("OPC_UA_LOCALIZEDTEXTENCODINGMASK")), [0x05, 0x06, 0x07]),
+    Member("aUaLen", Arr(((0, 1),), E("OPC_UA_BYTESTRINGACTUALLENGTH")), [3000000251, 3000000252]),
+)
+
+# A BOOL or BYTE between members, so the padding before the 2- and 4-byte types shows.
+_SYSTYPES_STD = _seq(
+    Member("b0", E("BOOL"), True),
+    Member("vHwIo", E("HW_IO"), 301),
+    Member("c0", E("BYTE"), 0xC0),
+    Member("vUaMask", E("OPC_UA_LOCALIZEDTEXTENCODINGMASK"), 0x05),
+    Member("vObAny", E("OB_ANY"), -302),
+    Member("vConnRId", E("CONN_R_ID"), 303),
+    Member("c1", E("BYTE"), 0xC1),
+    Member("vEventAny", E("EVENT_ANY"), 304),
+    Member("vDbAny", E("DB_ANY"), 305),
+    Member("c2", E("BYTE"), 0xC2),
+    Member("aHwIo", Arr(((0, 2),), E("HW_IO")), [311, 312, 313]),
+    Member("c3", E("BYTE"), 0xC3),
+    Member("aConnRId", Arr(((0, 1),), E("CONN_R_ID")), [321, 322]),
+    Member("aObAny", Arr(((0, 1),), E("OB_ANY")), [-331, 332]),
+    Member("aUaMask", Arr(((0, 2),), E("OPC_UA_LOCALIZEDTEXTENCODINGMASK")), [0x06, 0x07, 0x08]),
+    Member("vUaLen", E("OPC_UA_BYTESTRINGACTUALLENGTH"), 3000000341),
+)
+
+
 def _pair(
     family: str,
     members: tuple[Member, ...],
@@ -342,6 +376,26 @@ BLOCKS: list[Block] = [
         (12, 13),
         "11_elementary_s7-1500.db",
         "The 64-bit integer and bit-string types (S7-1500 only).",
+    ),
+    Block(
+        "GT_SysTypeArrays_Opt",
+        "GT_SysTypeArrays",
+        _SYSTYPE_ARRAYS,
+        True,
+        14,
+        "12_system_types_s7-1500.db",
+        title="Arrays of S7-1500 system types, one per wire type (1, 2 and 4 bytes, and the signed OB_ANY). "
+        "DB_SysTypeArrays of s7commplus #192.",
+    ),
+    Block(
+        "GT_SysTypes_Std",
+        "GT_SysTypes",
+        _SYSTYPES_STD,
+        False,
+        15,
+        "12_system_types_s7-1500.db",
+        title="S7-1500 system types with standard access, BOOL and BYTE members between them. "
+        "DB_SysTypes_Std of s7commplus #192; its offsets were checked on a real PLC.",
     ),
     *_pair(
         "GT_String",

@@ -50,6 +50,7 @@ sources/                      TIA Portal sources (generated; CRLF line endings)
   01_e2e_dbs.db               Read_only (DB1), Data_block_2 (DB2): the s7commplus e2e DBs
   10_elementary.db            GT_Elementary_Opt/_Std
   11_elementary_s7-1500.db    GT_Elementary1500_Opt/_Std          (S7-1500 only)
+  12_system_types_s7-1500.db  GT_SysTypeArrays_Opt, GT_SysTypes_Std (S7-1500 only)
   20_strings.db               GT_String_Opt/_Std
   21_chars.db                 GT_Char_Opt/_Std
   22_unicode.db               GT_Unicode_Opt/_Std                 (UTF-8 with BOM)
@@ -88,6 +89,8 @@ uv run python -m groundtruth.generate
 | `Data_block_2` | 2 | both | s7commplus e2e scratch DB, same layout. The s7commplus acceptance suite writes it |
 | `GT_Elementary` | 10 / 11 | both | BOOL (10, across a byte boundary), BYTE, WORD, DWORD, SINT, INT, DINT, USINT, UINT, UDINT, REAL, LREAL: min, max, negative, fractional |
 | `GT_Elementary1500` | 12 / 13 | S7-1500 | LWORD, LINT, ULINT (min, max, large), an array of LINT |
+| `GT_SysTypeArrays_Opt` | 14 | S7-1500 | arrays of the system types HW_IO, DB_ANY, OB_ANY, CONN_R_ID, EVENT_ANY, OPC_UA_LocalizedTextEncodingMask and OPC_UA_ByteStringActualLength (optimized only) |
+| `GT_SysTypes_Std` | 15 | S7-1500 | the same system types with standard access, with BOOL and BYTE members between them (non-optimized only) |
 | `GT_String` | 20 / 21 | both | STRING[1], [10], [20], [254] and WSTRING[1], [10], [254]: empty, partial, full; escapes `$'`, `$$`, `$T` |
 | `GT_Char` | 22 / 23 | both | CHAR and WCHAR, ASCII, including `'` and `$` |
 | `GT_Unicode` | 24 / 25 | both | non-ASCII CHAR (`ä`), WCHAR (`€`, `Ω`), STRING (Latin-1), WSTRING (Latin-1, `€`, Greek, CJK) |
@@ -136,7 +139,7 @@ slightly between versions.
      `20_strings.db`, `21_chars.db`, `22_unicode.db`, `30_time.db`,
      `40_arrays.db`, `50_structs.db`, `51_udt_db.db`, `60_fb_counter.scl`,
      `90_scratch.db`;
-   - S7-1500 only: `11_elementary_s7-1500.db`, `31_time_s7-1500.db`,
+   - S7-1500 only: `11_elementary_s7-1500.db`, `12_system_types_s7-1500.db`, `31_time_s7-1500.db`,
      `70_program_alarm_s7-1500.scl` (after `90_scratch.db`).
 4. **Generate the blocks.** Right-click each source, in the same order, and
    choose *Generate blocks from source*. The UDTs have to exist before the DBs
@@ -314,6 +317,7 @@ versions. Where a row says "unsure", please report what your CPU does.**
 | TIME, DATE, TIME_OF_DAY, DTL | yes | yes | `GT_Time` |
 | S5TIME, DATE_AND_TIME | **no** | yes | `GT_Time1500` |
 | LTIME, LTOD, LDT | **no** | yes | `GT_Time1500` |
+| System types (HW_IO, DB_ANY, OB_ANY, CONN_R_ID, EVENT_ANY, two OPC UA types) | **treated as unsupported** (some exist on the S7-1200; untested) | yes | `GT_SysTypeArrays`, `GT_SysTypes` |
 | Arrays (up to 6 dimensions, negative bounds), structs, UDTs | yes | yes | `GT_Array`, `GT_Struct`, `GT_UdtDb` |
 | Optimized and non-optimized DBs | yes | yes | all `_Opt` / `_Std` |
 | L-types (LTIME, LTOD, LDT) in a **non-optimized** DB | n/a | unsure | `GT_Time1500_Std`, `GT_Elementary1500_Std` |
@@ -323,7 +327,7 @@ The S7-1200 rows match a lab owner's S7-1200 test DB, which leaves out exactly
 LWORD, LINT, ULINT, S5TIME, LTIME, LTOD, DATE_AND_TIME and LDT and keeps LREAL,
 WCHAR, WSTRING and DTL.
 
-On an S7-1200, skip `11_elementary_s7-1500.db`, `31_time_s7-1500.db` and
+On an S7-1200, skip `11_elementary_s7-1500.db`, `12_system_types_s7-1500.db`, `31_time_s7-1500.db` and
 `70_program_alarm_s7-1500.scl`, and run `check.py --cpu s7-1200`.
 `expected_values.json` lists the families in each block's `requires`. No block
 needs a different value per CPU family: blocks with the S7-1500-only types are
@@ -366,6 +370,10 @@ These are the constructs least certain to import cleanly. Fix them in
   (copied from a TIA export).
 - **String escapes and lengths:** `'It$'s $$5, A$TB'`, empty `''` and
   `WSTRING#''`, a 254-character literal on one line.
+- **System-type start values in the `BEGIN` section:** s7commplus #192's
+  blocks, which TIA compiled, set them in the declaration (`vHwIo : HW_IO :=
+  301;`). The generator assigns them after `BEGIN`, like every other start
+  value here, and writes them untyped (`301`, `16#05`).
 - **Non-ASCII:** `22_unicode.db` is UTF-8 with a BOM, as TIA exports. Whether
   `'ä'` and `'Grüße ÄÖÜ'` end up as Latin-1 bytes in a STRING/CHAR depends on
   TIA; `expected_values.json` assumes Latin-1 (0xE4 for `ä`).
@@ -399,7 +407,11 @@ The offsets in the non-optimized DBs follow STEP 7's standard-access rules:
   bytes;
 - array elements are contiguous.
 
-Only the 37-byte e2e layout has been confirmed on real PLCs. These cases are
+Two layouts have been confirmed on real PLCs: the 37-byte e2e layout, and
+`GT_SysTypes_Std`, whose members and start values are those of
+`DB_SysTypes_Std` in s7commplus #192. There a raw `db_read` on an S7-1500
+(FW V2.9) matched every offset browse() reported, including the one-byte
+OPC_UA_LocalizedTextEncodingMask starting on an odd byte. These cases are
 educated guesses, and the s7commplus offset check will confirm or refute them:
 
 - arrays of BOOL, and especially the 2-D `BoolMatrix` (assumed packed bit by

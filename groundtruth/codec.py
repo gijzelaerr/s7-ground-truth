@@ -17,6 +17,9 @@ Canonical JSON values, per datatype:
 * DATE: ``"YYYY-MM-DD"``
 * DATE_AND_TIME: ``"YYYY-MM-DDTHH:MM:SS.mmm"``
 * LDT, DTL: ``"YYYY-MM-DDTHH:MM:SS.nnnnnnnnn"`` (nanoseconds)
+* the S7-1500 system types (HW_IO, DB_ANY, OB_ANY, CONN_R_ID, EVENT_ANY and the
+  two OPC UA types): integer, stored as their elementary wire type (see
+  :data:`SYSTEM_TYPES`)
 
 The weekday that DATE_AND_TIME and DTL store is not part of the value; it is
 in ``raw_hex`` and checked separately (see :func:`weekday_of`).
@@ -57,6 +60,19 @@ _FIXED: dict[str, str] = {
     "LDT": ">q",
     "DATE": ">H",
 }
+
+# S7-1500 system types: each is stored as an elementary integer type. OB_ANY is a signed INT,
+# the others are unsigned (s7commplus #192, measured on a CPU 1512SP-1 PN FW V2.9).
+SYSTEM_TYPES: dict[str, str] = {
+    "HW_IO": ">H",
+    "DB_ANY": ">H",
+    "OB_ANY": ">h",
+    "CONN_R_ID": ">I",
+    "EVENT_ANY": ">I",
+    "OPC_UA_LOCALIZEDTEXTENCODINGMASK": ">B",
+    "OPC_UA_BYTESTRINGACTUALLENGTH": ">I",
+}
+_FIXED.update(SYSTEM_TYPES)
 
 # Byte size of every fixed-size type (BOOL is one byte when read on its own).
 SIZES: dict[str, int] = {

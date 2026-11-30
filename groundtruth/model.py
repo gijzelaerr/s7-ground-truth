@@ -29,7 +29,7 @@ from typing import Any
 
 from . import codec
 
-ONE_BYTE = {"BYTE", "CHAR", "SINT", "USINT"}
+ONE_BYTE = {"BYTE", "CHAR", "SINT", "USINT", "OPC_UA_LOCALIZEDTEXTENCODINGMASK"}
 
 SCL_NAMES = {
     "BOOL": "Bool",
@@ -58,10 +58,19 @@ SCL_NAMES = {
     "DATE_AND_TIME": "Date_And_Time",
     "LDT": "LDT",
     "DTL": "DTL",
+    "HW_IO": "HW_IO",
+    "DB_ANY": "DB_ANY",
+    "OB_ANY": "OB_ANY",
+    "CONN_R_ID": "CONN_R_ID",
+    "EVENT_ANY": "EVENT_ANY",
+    "OPC_UA_LOCALIZEDTEXTENCODINGMASK": "OPC_UA_LocalizedTextEncodingMask",
+    "OPC_UA_BYTESTRINGACTUALLENGTH": "OPC_UA_ByteStringActualLength",
 }
 
 # Types the S7-1200 does not have (FW V4.x): DBs using any of them are S7-1500 only.
 S7_1500_ONLY = {"LWORD", "LINT", "ULINT", "LTIME", "LTOD", "LDT", "S5TIME", "DATE_AND_TIME"}
+# The system types have only been seen on an S7-1500 (the S7-1200 has some of them, untested).
+S7_1500_ONLY |= set(codec.SYSTEM_TYPES)
 
 _INT_RANGES = {
     "SINT": (-(2**7), 2**7 - 1),
@@ -72,6 +81,13 @@ _INT_RANGES = {
     "UINT": (0, 2**16 - 1),
     "UDINT": (0, 2**32 - 1),
     "ULINT": (0, 2**64 - 1),
+    "HW_IO": (0, 2**16 - 1),
+    "DB_ANY": (0, 2**16 - 1),
+    "OB_ANY": (-(2**15), 2**15 - 1),
+    "CONN_R_ID": (0, 2**32 - 1),
+    "EVENT_ANY": (0, 2**32 - 1),
+    "OPC_UA_LOCALIZEDTEXTENCODINGMASK": (0, 2**8 - 1),
+    "OPC_UA_BYTESTRINGACTUALLENGTH": (0, 2**32 - 1),
 }
 
 
@@ -239,6 +255,10 @@ def literal(datatype: str, value: Any) -> str:
     if datatype in ("BYTE", "WORD", "DWORD", "LWORD"):
         width = codec.SIZES[datatype] * 2
         return f"{datatype}#16#{value:0{width}X}"
+    if datatype == "OPC_UA_LOCALIZEDTEXTENCODINGMASK":
+        return f"16#{value:02X}"
+    if datatype in codec.SYSTEM_TYPES:
+        return str(value)  # untyped, as in the blocks of s7commplus #192 that TIA accepted
     if datatype in _INT_RANGES:
         # Typed literals for the 64-bit types and the range limits, so no limit is read as a wider type.
         if datatype in ("LINT", "ULINT", "UDINT") or value in _INT_RANGES[datatype]:
