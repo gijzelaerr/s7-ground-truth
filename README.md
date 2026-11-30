@@ -210,10 +210,15 @@ What it checks:
 - **Offsets (s7commplus).** For the non-optimized DBs, the offsets the PLC
   reports in a browse are compared with `byte_offset`/`bit`. This is how the
   layout in `expected_values.json` gets verified on real hardware. Skip it with
-  `--no-offsets`.
+  `--no-offsets`. Caveat: the PLC reports the offset of each declared member,
+  but s7commplus works out the offsets of array elements itself (array base
+  plus its own element size), so a mismatch on an element may be an
+  s7commplus bug. python-snap7 reads the values at the expected offsets
+  independently, so a value check with `--protocol snap7` settles it.
 - **Writes (`--write`).** Each scratch leaf that has a `write_test` gets that
   value written, read back and compared; the original is written back in a
-  `finally`, also after an error.
+  `finally`, also after an error, and read once more. A restore that fails or
+  does not bring the original value back is an `ERROR` row.
 
 Statuses: `PASS`; `FAIL` (wrong value or offset); `WARN` (a scratch DB differs
 from its start value, which a test may have caused, or a DT/DTL stores a
@@ -302,7 +307,7 @@ versions. Where a row says "unsure", please report what your CPU does.**
 | Type or feature | S7-1200 (FW V4.x) | S7-1500 | Blocks |
 | --- | --- | --- | --- |
 | BOOL, BYTE, WORD, DWORD, SINT, INT, DINT, USINT, UINT, UDINT, REAL | yes | yes | `GT_Elementary` |
-| LREAL | yes (tested on a CPU 1211C, V4.5 and V4.7) | yes | `GT_Elementary` |
+| LREAL | yes (seen on an S7-1200 with FW V4.x) | yes | `GT_Elementary` |
 | LWORD, LINT, ULINT | **no** | yes | `GT_Elementary1500` |
 | CHAR, STRING | yes | yes | `GT_Char`, `GT_String` |
 | WCHAR, WSTRING | yes (V4.x; unsure from which V4 release) | yes | `GT_Char`, `GT_String`, `GT_Unicode` |
@@ -376,6 +381,9 @@ These are the constructs least certain to import cleanly. Fix them in
 - **Program_Alarm** declared as a multi-instance with
   `{InstructionName := 'Program_Alarm'; LibVersion := '1.0'}`. The library
   version may differ in V21. `SD_1` reads a member of a non-optimized DB.
+- **The title comment line before each block** (`// GT_Elementary_Opt: ...`).
+  If TIA imports it as the block comment, a comment check sees one text that
+  does not follow the member-name convention; delete the line then.
 - **The 1500-only types in non-optimized DBs** (`GT_Elementary1500_Std`,
   `GT_Time1500_Std`). If TIA refuses them, remove the `_Std` variant of those
   families.

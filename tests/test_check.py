@@ -92,10 +92,15 @@ class FakeS7CommPlus:
                 else:
                     self.tags[leaf["path"]] = raw
         self.writes: list[tuple[str, bytes]] = []
+        self.batches: list[int] = []
         self.disconnected = False
 
     def read_tags(self, names: list[str]) -> list[FakeResult]:
-        return [FakeResult(self.tags[n]) if n in self.tags else FakeResult(error=KeyError(n)) for n in names]
+        self.batches.append(len(names))
+        unknown = [n for n in names if n not in self.tags]
+        if unknown:  # like s7commplus: a name missing from the catalog fails the whole call
+            raise KeyError(unknown[0])
+        return [FakeResult(self.tags[n]) for n in names]
 
     def write_tag(self, name: str, data: bytes) -> None:
         self.writes.append((name, data))
@@ -326,6 +331,56 @@ def test_write_check_writes_reads_back_and_restores(backend_kind: str) -> None:
     assert "AlarmTrigger" not in {
         name.rsplit(".", 1)[-1] for name, *_ in getattr(fake, "writes", []) if isinstance(name, str)
     }
+
+
+def test_one_unknown_name_fails_only_its_own_leaf() -> None:
+    fake = FakeS7CommPlus(BLOCKS)
+    del fake.tags["GT_Elementary_Opt.IntNeg"]
+    results = check.read_check(check.S7CommPlusBackend(fake, chunk=40), [BY_NAME["GT_Elementary_Opt"]])
+    assert [r.path for r in results if r.status != check.PASS] == ["GT_Elementary_Opt.IntNeg"]
+    assert fake.batches[0] > 1 and set(fake.batches[1:]) == {1}  # the batch was retried name by name
+
+
+class FailingRestore(check.Snap7Backend):
+    """Lets the test write through, then fails every write that puts an original back."""
+
+    def __init__(self, client: Any, numbers: dict[str, int], mode: str) -> None:
+        super().__init__(client, numbers)
+        self.mode = mode
+        self.test_values = {
+            leaf["path"]: leaf["write_test"]["raw_hex"]
+            for leaf in BY_NAME["GT_Scratch_Std"]["leaves"]
+            if "write_test" in leaf
+        }
+
+    def write(self, block: dict[str, Any], leaf: dict[str, Any], raw: bytes) -> None:
+        if raw.hex() == self.test_values[leaf["path"]]:
+            super().write(block, leaf, raw)
+        elif self.mode == "raise":
+            raise OSError("connection lost")
+        # mode "ignore": the PLC acknowledges but keeps the test value
+
+
+@pytest.mark.parametrize("mode", ["raise", "ignore"])
+def test_a_failed_restore_is_an_error(mode: str) -> None:
+    fake = FakeSnap7(BLOCKS)
+    backend = FailingRestore(fake, {"GT_Scratch_Std": 91}, mode)
+    results = check.write_check(backend, [BY_NAME["GT_Scratch_Std"]])
+    restore_rows = [r for r in results if r.protocol.endswith("restore")]
+    assert restore_rows and all(r.status == check.ERROR for r in restore_rows)
+    assert all(r.status == check.PASS for r in results if r.protocol.endswith("write"))
+
+
+def test_browse_failure_keeps_the_value_results(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = FakeS7CommPlus(BLOCKS)
+
+    def broken() -> list[dict[str, Any]]:
+        raise TimeoutError("explore timed out")
+
+    monkeypatch.setattr(fake, "browse", broken)
+    results = check.run(args_for(block=["GT_Char"]), {"s7commplus": lambda _args: fake})
+    assert results and all(r.status == check.PASS for r in results)
+    assert not any(r.protocol == "s7commplus browse" for r in results)
 
 
 def test_write_check_restores_after_a_failing_read_back() -> None:

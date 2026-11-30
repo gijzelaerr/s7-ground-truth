@@ -248,6 +248,14 @@ class Backend(Protocol):
     def write(self, block: dict[str, Any], leaf: dict[str, Any], raw: bytes) -> None: ...
 
 
+@dataclass
+class _Failed:
+    """A per-name read failure, shaped like s7commplus's TagResult."""
+
+    error: Exception
+    value: None = None
+
+
 class S7CommPlusBackend:
     name = "s7commplus"
 
@@ -274,10 +282,14 @@ class S7CommPlusBackend:
             batch = names[start : start + self.chunk]
             try:
                 results = self.client.read_tags(batch)
-            except Exception as exc:  # noqa: BLE001 - reported per leaf
-                raw.update({name: exc for name in batch})
-                continue
-            for name, result in zip(batch, results, strict=False):
+            except Exception:  # noqa: BLE001 - e.g. KeyError for one unknown name: retry one by one
+                results = []
+                for name in batch:
+                    try:
+                        results += self.client.read_tags([name])
+                    except Exception as exc:  # noqa: BLE001 - reported per leaf
+                        results.append(_Failed(exc))
+            for name, result in zip(batch, results, strict=True):
                 raw[name] = result.error if result.error is not None else bytes(result.value)
         out: dict[str, bytes | Exception] = {}
         for leaf in leaves:
@@ -372,6 +384,8 @@ class ScratchWriter:
     def __init__(self, backend: Backend) -> None:
         self.backend = backend
         self.saved: list[tuple[dict[str, Any], dict[str, Any], bytes]] = []
+        self.originals: dict[str, Any] = {}  # path -> decoded original value
+        self.restore_failures: dict[str, str] = {}  # path -> error
 
     def write(self, block: dict[str, Any], leaf: dict[str, Any], raw: bytes) -> None:
         if block.get("role") != "scratch":
@@ -382,19 +396,19 @@ class ScratchWriter:
 
     def save(self, block: dict[str, Any], leaf: dict[str, Any], original: bytes) -> None:
         # Re-encode so a short STRING read becomes the full image the write needs.
-        full = codec.encode(leaf["datatype"], codec.decode(leaf["datatype"], original))
-        self.saved.append((block, leaf, full))
+        value = codec.decode(leaf["datatype"], original)
+        self.saved.append((block, leaf, codec.encode(leaf["datatype"], value)))
+        self.originals[leaf["path"]] = value
 
-    def restore(self) -> list[str]:
-        """Write back every saved original; return the paths that failed."""
-        failed = []
+    def restore(self) -> dict[str, str]:
+        """Write back every saved original; return {path: error} for those that failed."""
         while self.saved:
             block, leaf, raw = self.saved.pop()
             try:
                 self.write(block, leaf, raw)
-            except Exception:  # noqa: BLE001 - keep restoring the others
-                failed.append(leaf["path"])
-        return failed
+            except Exception as exc:  # noqa: BLE001 - keep restoring the others
+                self.restore_failures[leaf["path"]] = f"{type(exc).__name__}: {exc}"
+        return self.restore_failures
 
     def __enter__(self) -> ScratchWriter:
         return self
@@ -434,19 +448,31 @@ def write_check(backend: Backend, blocks: Sequence[dict[str, Any]]) -> list[Resu
                     raise
                 except Exception as exc:  # noqa: BLE001 - reported per leaf
                     result.status, result.detail = ERROR, f"{type(exc).__name__}: {exc}"
-        for leaf in leaves:
-            restored = backend.read(block, [leaf])[leaf["path"]]
-            ok = not isinstance(restored, Exception)
-            results.append(
-                Result(
-                    f"{backend.name} restore",
-                    leaf["path"],
-                    leaf["datatype"],
-                    PASS if ok else ERROR,
-                    "original",
-                    detail="" if ok else f"read after restore failed: {restored}",
-                )
-            )
+        results += _restore_results(backend, block, writer)
+    return results
+
+
+def _restore_results(backend: Backend, block: dict[str, Any], writer: ScratchWriter) -> list[Result]:
+    """One row per written leaf: is its original value back?"""
+    results = []
+    for path, original in writer.originals.items():
+        leaf = next(leaf for leaf in block["leaves"] if leaf["path"] == path)
+        result = Result(f"{backend.name} restore", path, leaf["datatype"], PASS, original)
+        results.append(result)
+        if path in writer.restore_failures:
+            result.status, result.detail = ERROR, f"restore write failed: {writer.restore_failures[path]}"
+            continue
+        restored = backend.read(block, [leaf])[path]
+        if isinstance(restored, Exception):
+            result.status, result.detail = ERROR, f"read after restore failed: {restored}"
+            continue
+        try:
+            result.got = codec.decode(leaf["datatype"], restored)
+        except codec.CodecError as exc:
+            result.status, result.detail = ERROR, f"undecodable after restore: {exc}"
+            continue
+        if not codec.values_equal(leaf["datatype"], result.got, original):
+            result.status, result.detail = ERROR, "original value not restored"
     return results
 
 
@@ -529,7 +555,12 @@ def run(
                 print(f"note: could not list the DBs ({exc}); python-snap7 uses recommended numbers", file=sys.stderr)
             results += read_check(backend, chosen)
             if not args.no_offsets:
-                results += offset_check(backend.browsed_offsets(), chosen)
+                try:
+                    browsed = backend.browsed_offsets()
+                except Exception as exc:  # noqa: BLE001 - keep the value results
+                    print(f"note: browse failed ({exc}); offsets not checked", file=sys.stderr)
+                else:
+                    results += offset_check(browsed, chosen)
             if args.write:
                 results += write_check(backend, chosen)
         finally:
