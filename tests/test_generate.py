@@ -1,0 +1,112 @@
+"""The generated sources and expected_values.json: up to date, consistent and well-formed."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from groundtruth import generate
+from groundtruth.model import literal
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCES = sorted((ROOT / "sources").iterdir())
+
+
+def test_committed_outputs_are_up_to_date() -> None:
+    texts, expected = generate.build("en-US")
+    assert generate.check_outputs(ROOT, texts, expected) == [], "run: uv run python -m groundtruth.generate"
+
+
+def test_schema_accepts_expected_values() -> None:
+    jsonschema = pytest.importorskip("jsonschema")
+    schema = json.loads((ROOT / "expected_values.schema.json").read_text(encoding="utf-8"))
+    data = json.loads((ROOT / "expected_values.json").read_text(encoding="utf-8"))
+    jsonschema.validate(data, schema)
+
+
+@pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.name)
+def test_sources_are_ascii_except_the_unicode_db(path: Path) -> None:
+    data = path.read_bytes()
+    if path.name in generate.BOM_SOURCES:
+        assert data.startswith(b"\xef\xbb\xbf")
+        data.decode("utf-8")
+    else:
+        data.decode("ascii")
+    assert b"\r\n" in data and b"\n" not in data.replace(b"\r\n", b"")
+
+
+@pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.name)
+def test_every_declaration_has_its_own_comment(path: Path) -> None:
+    text = path.read_text(encoding="utf-8-sig")
+    declarations = [line for line in text.splitlines() if re.match(r"^\s+\w+(\s*\{.*\})?\s*:\s*(?!=)", line)]
+    assert declarations or "51_udt_db" in path.name  # DBs of a UDT declare nothing themselves
+    for line in declarations:
+        name = line.split()[0].split("{")[0]
+        assert line.rstrip().endswith(f"// {name} [en-US]"), line
+
+
+@pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.name)
+def test_blocks_are_balanced(path: Path) -> None:
+    text = path.read_text(encoding="utf-8-sig")
+    for opening, closing in (
+        ("DATA_BLOCK", "END_DATA_BLOCK"),
+        ("TYPE", "END_TYPE"),
+        ("FUNCTION_BLOCK", "END_FUNCTION_BLOCK"),
+        ("FUNCTION", "END_FUNCTION"),
+    ):
+        opens = len(re.findall(rf"^{opening} ", text, re.M))
+        assert opens == len(re.findall(rf"^{closing}$", text, re.M)), opening
+    structs = text.count(": Struct") + text.count("of Struct") + len(re.findall(r"^\s+STRUCT$", text, re.M))
+    assert structs == text.count("END_STRUCT;")
+
+
+def test_second_language_build_differs_only_in_comments() -> None:
+    en, _ = generate.build("en-US")
+    de, _ = generate.build("de-DE")
+    for name in en:
+        # The alarm source quotes both alarm texts in its header; leave that line out.
+        en_lines = [line for line in en[name].splitlines() if "@1%d@" not in line]
+        de_lines = [line for line in de[name].splitlines() if "@1%d@" not in line]
+        assert [line.replace("[en-US]", "[de-DE]") for line in en_lines] == de_lines
+
+
+def test_expected_values_cover_every_start_value_assignment() -> None:
+    texts, expected = generate.build("en-US")
+    assigned = sum(len(re.findall(r"^   \S.* := .*;$", t, re.M)) for t in texts.values())
+    leaves = [leaf for block in expected["blocks"] for leaf in block["leaves"] if leaf["start_value_from"] == "DB"]
+    dtl = sum(1 for leaf in leaves if leaf["datatype"] == "DTL")
+    fb_code = 2  # #Count and #Busy in GT_FB_Counter's body (the IF body is indented deeper)
+    assert assigned == len(leaves) - dtl + 8 * dtl + fb_code
+
+
+def test_requirements_follow_the_types() -> None:
+    _, expected = generate.build("en-US")
+    by_family = {block["name"]: block["requires"] for block in expected["blocks"]}
+    assert by_family["GT_Elementary_Std"] == ["S7-1200", "S7-1500"]
+    assert by_family["GT_Elementary1500_Std"] == ["S7-1500"]
+    assert by_family["GT_Time1500_Opt"] == ["S7-1500"]
+    assert by_family["GT_FB_Alarm_DB"] == ["S7-1500"]
+
+
+@pytest.mark.parametrize(
+    ("datatype", "value", "text"),
+    [
+        ("TIME", -(2**31), "T#-24D_20H_31M_23S_648MS"),
+        ("TIME", 0, "T#0MS"),
+        ("LTIME", 2**63 - 1, "LT#106751D_23H_47M_16S_854MS_775US_807NS"),
+        ("S5TIME", 9_990_000, "S5T#2H_46M_30S"),
+        ("TIME_OF_DAY", 45_296_789, "TOD#12:34:56.789"),
+        ("LTOD", 45_296_123_456_789, "LTOD#12:34:56.123456789"),
+        ("DATE_AND_TIME", "2026-11-30T12:34:56.789", "DT#2026-11-30-12:34:56.789"),
+        ("STRING[20]", "It's $5, A\tB", "'It$'s $$5, A$TB'"),
+        ("WCHAR", "'", "WCHAR#'$''"),
+        ("DINT", -(2**31), "DINT#-2147483648"),
+        ("INT", -1234, "-1234"),
+        ("LWORD", 0x0123456789ABCDEF, "LWORD#16#0123456789ABCDEF"),
+    ],
+)
+def test_literals(datatype: str, value: object, text: str) -> None:
+    assert literal(datatype, value) == text

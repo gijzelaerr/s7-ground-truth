@@ -1,0 +1,92 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "expected_values.schema.json",
+ "title": "S7 ground-truth expected values",
+ "description": "Start values of every leaf of the ground-truth DBs. Canonical value forms per datatype are listed in groundtruth/codec.py and the README.",
+ "type": "object",
+ "required": ["format_version", "blocks"],
+ "properties": {
+  "$schema": {"type": "string"},
+  "format_version": {"const": 1},
+  "generated_by": {"type": "string"},
+  "comments": {
+   "type": "object",
+   "required": ["languages", "format"],
+   "properties": {
+    "languages": {"type": "array", "items": {"type": "string"}},
+    "format": {"type": "string"},
+    "note": {"type": "string"}
+   }
+  },
+  "alarm": {
+   "type": "object",
+   "required": ["block", "instance", "signal", "associated_value_1", "texts"],
+   "properties": {
+    "block": {"type": "string"},
+    "instance": {"type": "string"},
+    "signal": {"type": "string"},
+    "associated_value_1": {"type": "string"},
+    "texts": {"type": "object", "additionalProperties": {"type": "string"}},
+    "requires": {"$ref": "#/$defs/requires"}
+   }
+  },
+  "udts": {"type": "array", "items": {"type": "string"}},
+  "blocks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/block"}}
+ },
+ "$defs": {
+  "requires": {
+   "type": "array",
+   "items": {"enum": ["S7-1200", "S7-1500"]},
+   "minItems": 1,
+   "uniqueItems": true
+  },
+  "block": {
+   "type": "object",
+   "required": ["name", "kind", "optimized", "role", "recommended_number", "requires", "source", "leaves"],
+   "properties": {
+    "name": {"type": "string"},
+    "family": {"type": "string", "description": "Groups the optimized (_Opt) and standard (_Std) variant of one category"},
+    "kind": {"enum": ["global DB", "UDT DB", "instance DB"]},
+    "variant": {"enum": ["optimized", "standard"]},
+    "optimized": {"type": "boolean"},
+    "role": {"enum": ["read-only", "scratch", "alarm"], "description": "Only scratch DBs may be written"},
+    "recommended_number": {"type": "integer", "minimum": 1},
+    "requires": {"$ref": "#/$defs/requires"},
+    "source": {"type": "string"},
+    "title": {"type": "string"},
+    "type_name": {"type": "string", "description": "The UDT or FB a typed DB is declared of"},
+    "size": {"type": "integer", "minimum": 0, "description": "Bytes of a non-optimized DB"},
+    "leaves": {"type": "array", "items": {"$ref": "#/$defs/leaf"}}
+   },
+   "if": {"properties": {"optimized": {"const": false}}},
+   "then": {"required": ["size"]}
+  },
+  "leaf": {
+   "type": "object",
+   "required": ["path", "member", "datatype", "literal", "value", "raw_hex", "start_value_from"],
+   "properties": {
+    "path": {"type": "string", "description": "Symbolic path: DB.member.sub[i,j]"},
+    "member": {"type": "string", "description": "Declared member name; its comment is '<member> [<language>]'"},
+    "datatype": {
+     "type": "string",
+     "pattern": "^(BOOL|BYTE|WORD|DWORD|LWORD|SINT|INT|DINT|LINT|USINT|UINT|UDINT|ULINT|REAL|LREAL|CHAR|WCHAR|TIME|LTIME|S5TIME|DATE|TIME_OF_DAY|LTOD|DATE_AND_TIME|LDT|DTL|STRING\\[[0-9]+\\]|WSTRING\\[[0-9]+\\])$"
+    },
+    "literal": {"type": "string", "description": "The SCL start-value literal"},
+    "value": {"type": ["boolean", "integer", "number", "string"]},
+    "raw_hex": {"type": "string", "pattern": "^([0-9a-f]{2})+$", "description": "Big-endian memory image; strings padded to the declared length"},
+    "start_value_from": {"enum": ["DB", "UDT default", "FB default", "type default"]},
+    "byte_offset": {"type": "integer", "minimum": 0},
+    "bit": {"type": ["integer", "null"], "minimum": 0, "maximum": 7},
+    "size": {"type": "integer", "minimum": 1},
+    "write_test": {
+     "type": "object",
+     "required": ["value", "raw_hex"],
+     "properties": {
+      "value": {"type": ["boolean", "integer", "number", "string"]},
+      "raw_hex": {"type": "string", "pattern": "^([0-9a-f]{2})+$"}
+     }
+    }
+   }
+  }
+ }
+}

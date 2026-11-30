@@ -1,0 +1,33 @@
+[project]
+name = "s7-ground-truth"
+version = "0.1.0"
+description = "A shared TIA Portal test project with expected values for S7 client libraries"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+# The PLC libraries check.py talks to. Neither is needed for the offline tests.
+plc = ["s7commplus>=0.8", "python-snap7>=3.4"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "jsonschema>=4"]
+# Lets the offline tests cross-check the codec against both libraries.
+libs = ["s7commplus>=0.8", "python-snap7>=3.4"]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "libs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["sources"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]  # ruff format wraps code; long messages stay on one line

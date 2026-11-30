@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local output of check.py and generate.py
+build/
+reports/
+*.log
+
+# Never commit PLC credentials or TLS material
+.env
+*.pem
+*.key
+*.cer
+*.crt
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

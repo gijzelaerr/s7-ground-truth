@@ -1,0 +1,126 @@
+"""Non-optimized offsets: the known e2e layout and the alignment rules."""
+
+from __future__ import annotations
+
+import pytest
+
+from groundtruth.blocks import BLOCKS, UDTS
+from groundtruth.model import Arr, Block, Elem, Member, Struct, UdtRef, flatten
+
+E = Elem
+
+
+def _offsets(*members: Member) -> tuple[dict[str, tuple[int, int | None]], int]:
+    block = Block("T", "T", members, optimized=False, number=1, source="x")
+    leaves, size = flatten(block, UDTS)
+    return {leaf.path[2:]: (leaf.byte_offset, leaf.bit) for leaf in leaves}, size  # type: ignore[misc]
+
+
+def test_e2e_layout_matches_the_s7commplus_suite() -> None:
+    # tests/real_plc/support.py in s7commplus: the only layout here measured on real PLCs.
+    known = {
+        "int1": 0,
+        "int2": 2,
+        "float1": 4,
+        "float2": 8,
+        "byte1": 12,
+        "byte2": 13,
+        "word1": 14,
+        "word2": 16,
+        "dword1": 18,
+        "dword2": 22,
+        "dint1": 26,
+        "dint2": 30,
+        "char1": 34,
+        "char2": 35,
+    }
+    for name in ("Read_only", "Data_block_2"):
+        block = next(b for b in BLOCKS if b.name == name)
+        leaves, size = flatten(block, UDTS)
+        assert size == 37
+        offsets = {leaf.member: (leaf.byte_offset, leaf.bit) for leaf in leaves}
+        for member, offset in known.items():
+            assert offsets[member] == (offset, None)
+        assert [offsets[f"bool{i}"] for i in range(8)] == [(36, i) for i in range(8)]
+
+
+def test_bools_pack_and_other_types_close_the_byte() -> None:
+    offsets, size = _offsets(
+        *(Member(f"b{i}", E("BOOL"), False) for i in range(9)),
+        Member("by", E("BYTE"), 0),
+        Member("i", E("INT"), 0),
+        Member("c", E("CHAR"), "a"),
+        Member("last", E("BOOL"), True),
+    )
+    assert offsets["b7"] == (0, 7)
+    assert offsets["b8"] == (1, 0)
+    assert offsets["by"] == (2, None)
+    assert offsets["i"] == (4, None)  # INT rounds up to an even byte
+    assert offsets["c"] == (6, None)
+    assert offsets["last"] == (7, 0)
+    assert size == 8
+
+
+def test_struct_starts_even_and_takes_even_bytes() -> None:
+    offsets, size = _offsets(
+        Member("c", E("CHAR"), "a"),
+        Member("s", Struct((Member("x", E("BYTE")),)), {"x": 1}),
+        Member("d", E("BYTE"), 0),
+    )
+    assert offsets["c"] == (0, None)
+    assert offsets["s.x"] == (2, None)
+    assert offsets["d"] == (4, None)  # the struct takes 2 bytes, not 1
+    assert size == 5
+
+
+def test_array_of_bool_packs_bits_and_rounds_to_even() -> None:
+    offsets, size = _offsets(
+        Member("a", Arr(((0, 9),), E("BOOL")), [False] * 10),
+        Member("b", E("BYTE"), 0),
+    )
+    assert offsets["a[8]"] == (1, 0)
+    assert offsets["b"] == (2, None)
+    assert size == 3
+
+
+def test_negative_lower_bound_and_matrix_order() -> None:
+    offsets, _ = _offsets(
+        Member("r", Arr(((-2, 2),), E("REAL")), None),
+        Member("m", Arr(((1, 2), (1, 3)), E("DINT")), None),
+    )
+    assert offsets["r[-2]"] == (0, None)
+    assert offsets["r[2]"] == (16, None)
+    assert offsets["m[1,3]"] == (28, None)  # row-major: the last index varies fastest
+    assert offsets["m[2,1]"] == (32, None)
+
+
+def test_array_of_udt_elements_start_even() -> None:
+    offsets, _ = _offsets(Member("p", Arr(((1, 2),), UdtRef("GT_UDT_Point")), None))
+    # GT_UDT_Point: REAL, REAL, BOOL = 9 bytes, rounded to 10.
+    assert offsets["p[1].Valid"] == (8, 0)
+    assert offsets["p[2].X"] == (10, None)
+
+
+def test_odd_sized_array_elements_are_refused() -> None:
+    with pytest.raises(ValueError, match="odd-sized"):
+        _offsets(Member("s", Arr(((0, 1),), E("STRING[5]")), None))
+
+
+def test_udt_defaults_fill_what_the_db_leaves_out() -> None:
+    block = Block("T", "T", (Member("p", UdtRef("GT_UDT_Point"), {"X": 1}),), optimized=True, number=1, source="x")
+    leaves, _ = flatten(block, UDTS)
+    by_path = {leaf.path: leaf for leaf in leaves}
+    assert by_path["T.p.X"].start_value_from == "DB"
+    assert by_path["T.p.Y"].start_value_from == "UDT default"
+    assert by_path["T.p.Y"].value == 2.5
+    assert by_path["T.p.X"].byte_offset is None  # optimized: no offsets
+
+
+def test_unknown_struct_member_is_an_error() -> None:
+    with pytest.raises(ValueError, match="no members"):
+        _offsets(Member("s", Struct((Member("x", E("BYTE")),)), {"y": 1}))
+
+
+def test_out_of_range_value_is_an_error() -> None:
+    with pytest.raises(ValueError):
+        _offsets(Member("i", E("INT"), 40000))
