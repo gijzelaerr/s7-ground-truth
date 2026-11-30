@@ -1,1 +1,5 @@
+# Text files are LF in the repository and in every checkout, so generate.py --check
+# compares the same bytes everywhere.
+* text=auto eol=lf
+# TIA sources are written byte for byte by generate.py (CRLF, one file with a UTF-8 BOM).
 sources/** -text
