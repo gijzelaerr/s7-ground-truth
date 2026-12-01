@@ -485,3 +485,32 @@ ALARM = {
     },
     "requires": ["S7-1500"],
 }
+
+# Variants for CPUs that lack types these blocks use. generate.py derives each one from a block above by
+# dropping the members the CPU lacks, so every start value stays defined once. A variant keeps its block's
+# recommended number (a PLC holds one of the two) and goes in a folder of its own under sources/.
+#   from: derive from the blocks that CPU family can hold; also: and from these families as well.
+#   own_sources: the CPU needs its own copy of every block, even one that has only types it knows.
+#   files: a variant's source file name, where it differs from its block's.
+VARIANTS: dict[str, dict] = {
+    "S7-1200 V4.0": {
+        "suffix": "V40",
+        "folder": "s7-1200-v4.0",
+        "from": "S7-1200",
+        "also": set(),
+        "own_sources": False,
+        "files": {},
+        "note": "FW V4.0 variant: without WCHAR and WSTRING, which the S7-1200 has from FW V4.1.",
+        "header": "S7-1200 FW V4.0: import instead of the file of the same name in sources/.",
+    },
+    "S7-300": {
+        "suffix": "300",
+        "folder": "s7-300",
+        "from": "S7-1200",
+        "also": {"GT_Time1500"},  # S5TIME and DATE_AND_TIME are classic types
+        "own_sources": True,  # its sources have another header and literals
+        "files": {"31_time_s7-1500.db": "31_s5time_dt.db"},
+        "note": "S7-300 variant: standard access and the classic STEP 7 types only.",
+        "header": "S7-300 (classic STL source): import the files of sources/s7-300/ only, 00_udts.udt first.",
+    },
+}

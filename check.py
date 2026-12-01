@@ -7,6 +7,7 @@ absolute address over PUT/GET.
 
     uv run check.py --host PLC_ADDRESS                       # s7commplus, read-only
     uv run check.py --host PLC_ADDRESS --protocol both --cpu s7-1200
+    uv run check.py --host PLC_ADDRESS --protocol snap7 --cpu s7-300    # rack 0, slot 2
     uv run check.py --host PLC_ADDRESS --tls --password-env S7_PASSWORD
     uv run check.py --host PLC_ADDRESS --write               # also write and restore the scratch DBs
 
@@ -30,7 +31,9 @@ from groundtruth import codec
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_EXPECTED = HERE / "expected_values.json"
-CPUS = ("s7-1200", "s7-1500")
+# --cpu choices, and the expected_values.json target each one reads. s7-1200 is FW V4.1 or later.
+TARGET_OF = {"s7-300": "S7-300", "s7-1200-v4.0": "S7-1200 V4.0", "s7-1200": "S7-1200", "s7-1500": "S7-1500"}
+CPUS = tuple(TARGET_OF)
 DTL_PARTS = (
     ("YEAR", 2),
     ("MONTH", 1),
@@ -110,10 +113,10 @@ def select_blocks(
     standard_only: bool = False,
 ) -> list[dict[str, Any]]:
     """The blocks worth reading on ``cpu``: with leaves, supported, and (for snap7) non-optimized."""
-    family = "S7-1200" if cpu == "s7-1200" else "S7-1500"
+    target = TARGET_OF[cpu]
     chosen = []
     for block in blocks:
-        if not block["leaves"] or family not in block["requires"]:
+        if not block["leaves"] or target not in block["requires"]:
             continue
         if names and block["name"] not in names and block.get("family") not in names:
             continue
@@ -500,7 +503,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--password-env", default="S7_PASSWORD", help="environment variable holding the PLC password")
     parser.add_argument("--username-env", default="S7_USERNAME", help="environment variable holding a UMAC user name")
     parser.add_argument("--rack", type=int, default=0, help="python-snap7 rack")
-    parser.add_argument("--slot", type=int, default=1, help="python-snap7 slot")
+    parser.add_argument("--slot", type=int, help="python-snap7 slot (default: 2 on an S7-300, else 1)")
     parser.add_argument(
         "--db-number",
         action="append",
@@ -541,6 +544,10 @@ def run(
     args: argparse.Namespace, connectors: dict[str, Callable[[argparse.Namespace], Any]] | None = None
 ) -> list[Result]:
     connectors = connectors or {"s7commplus": connect_s7commplus, "snap7": connect_snap7}
+    if args.cpu == "s7-300" and args.protocol != "snap7":
+        raise SystemExit("an S7-300 speaks only the classic protocol: use --protocol snap7")
+    if getattr(args, "slot", None) is None:
+        args.slot = 2 if args.cpu == "s7-300" else 1
     blocks = load_expected(args.expected)
     names = {block["name"]: block["recommended_number"] for block in blocks}
     results: list[Result] = []

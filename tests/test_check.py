@@ -37,11 +37,12 @@ def image_of(block: dict[str, Any]) -> bytearray:
 
 
 class FakeSnap7:
-    def __init__(self, blocks: list[dict[str, Any]]) -> None:
+    def __init__(self, blocks: list[dict[str, Any]], target: str = "S7-1500") -> None:
+        # one CPU's DBs: the variants for other CPUs reuse their block's number
         self.dbs = {
             block["recommended_number"]: image_of(block)
             for block in blocks
-            if not block["optimized"] and block["leaves"]
+            if not block["optimized"] and block["leaves"] and target in block["requires"]
         }
         self.writes: list[tuple[int, int, bytes]] = []
         self.disconnected = False
@@ -452,3 +453,26 @@ def test_db_number_override() -> None:
 def test_password_comes_only_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     options = {action.dest for action in check.build_parser()._actions}
     assert "password" not in options and "password_env" in options
+
+
+def test_s7_300_reads_only_its_own_blocks_over_snap7() -> None:
+    chosen = check.select_blocks(BLOCKS, "s7-300", standard_only=True)
+    assert chosen and all(block["requires"] == ["S7-300"] for block in chosen)
+    assert {block["name"] for block in chosen} >= {"Read_only_300", "GT_Scratch_300_Std"}
+    fake = FakeSnap7(BLOCKS, target="S7-300")
+    results = check.run(args_for(protocol="snap7", cpu="s7-300"), {"snap7": lambda args: fake})
+    assert results and all(r.status == check.PASS for r in results)
+
+
+def test_s7_300_defaults_to_slot_2_and_refuses_s7commplus() -> None:
+    args = args_for(protocol="snap7", cpu="s7-300", slot=None)
+    check.run(args, {"snap7": lambda _args: FakeSnap7(BLOCKS, target="S7-300")})
+    assert args.slot == 2
+    with pytest.raises(SystemExit, match="snap7"):
+        check.run(args_for(protocol="both", cpu="s7-300"), {})
+
+
+def test_s7_1200_v40_skips_the_wide_strings() -> None:
+    names = {block["name"] for block in check.select_blocks(BLOCKS, "s7-1200-v4.0")}
+    assert "GT_String_V40_Opt" in names and "GT_String_Opt" not in names
+    assert "GT_Elementary_Opt" in names and "GT_Elementary1500_Opt" not in names

@@ -72,6 +72,20 @@ S7_1500_ONLY = {"LWORD", "LINT", "ULINT", "LTIME", "LTOD", "LDT", "S5TIME", "DAT
 # The system types have only been seen on an S7-1500 (the S7-1200 has some of them, untested).
 S7_1500_ONLY |= set(codec.SYSTEM_TYPES)
 
+# The CPUs a block can be meant for. "S7-1200" is FW V4.1 and later; FW V4.0 lacks WCHAR and WSTRING.
+# The S7-300 has only the classic STEP 7 types and standard (non-optimized) access.
+TARGETS = ("S7-300", "S7-1200 V4.0", "S7-1200", "S7-1500")
+CLASSIC_TYPES = frozenset(
+    {"BOOL", "BYTE", "WORD", "DWORD", "INT", "DINT", "REAL", "CHAR", "STRING"}
+    | {"TIME", "S5TIME", "DATE", "TIME_OF_DAY", "DATE_AND_TIME"}
+)
+UNSUPPORTED: dict[str, frozenset[str]] = {
+    "S7-1500": frozenset(),
+    "S7-1200": frozenset(S7_1500_ONLY),
+    "S7-1200 V4.0": frozenset(S7_1500_ONLY | {"WCHAR", "WSTRING"}),
+    "S7-300": frozenset(set(SCL_NAMES) | {"STRING", "WSTRING"}) - CLASSIC_TYPES,
+}
+
 _INT_RANGES = {
     "SINT": (-(2**7), 2**7 - 1),
     "INT": (-(2**15), 2**15 - 1),
@@ -186,6 +200,7 @@ class Block:
     type_name: str | None = None  # the UDT or FB a typed DB is declared of
     title: str = ""
     notes: list[str] = field(default_factory=list)
+    classic: bool = False  # an S7-300 block: classic STL source and literals
 
     @property
     def variant(self) -> str:
@@ -245,8 +260,16 @@ def _clock(ms_or_ns: int, digits: int) -> str:
     return f"{hours:02d}:{minutes:02d}:{secs:02d}.{fraction:0{digits}d}"
 
 
-def literal(datatype: str, value: Any) -> str:
-    """The SCL start-value literal for a canonical value."""
+def literal(datatype: str, value: Any, classic: bool = False) -> str:
+    """The SCL start-value literal for a canonical value; ``classic`` writes the S7-300 (STL) form."""
+    if classic:
+        if datatype in ("BYTE", "WORD", "DWORD"):
+            prefix = {"BYTE": "B", "WORD": "W", "DWORD": "DW"}[datatype]
+            return f"{prefix}#16#{value:0{codec.SIZES[datatype] * 2}X}"
+        if datatype == "INT":
+            return str(value)
+        if datatype == "DINT":
+            return f"L#{value}"
     st = codec.string_type(datatype)
     if st is not None:
         return f"'{scl_escape(value)}'" if st[0] == "STRING" else f"WSTRING#'{scl_escape(value)}'"
@@ -366,9 +389,10 @@ def _nested(value: Any, index: tuple[int, ...], dims: tuple[tuple[int, int], ...
 
 
 class Flattener:
-    def __init__(self, udts: dict[str, Udt], with_offsets: bool) -> None:
+    def __init__(self, udts: dict[str, Udt], with_offsets: bool, classic: bool = False) -> None:
         self.udts = udts
         self.with_offsets = with_offsets
+        self.classic = classic
         self.leaves: list[Leaf] = []
 
     def members(self, members: tuple[Member, ...], prefix: str, base: int, source: str) -> int:
@@ -423,7 +447,7 @@ class Flattener:
         if isinstance(value, F):
             lit, value = value.literal, value.value
         else:
-            lit = literal(datatype, value)
+            lit = literal(datatype, value, self.classic)
         check_value(datatype, value)
         if write is not None:
             check_value(datatype, write)
@@ -507,7 +531,7 @@ def _index_path(path: str, index: tuple[int, ...]) -> str:
 
 def flatten(block: Block, udts: dict[str, Udt], fb_members: tuple[Member, ...] | None = None) -> tuple[list[Leaf], int]:
     """The leaves of ``block`` (paths prefixed with the block name) and its size in bytes."""
-    flat = Flattener(udts, with_offsets=not block.optimized)
+    flat = Flattener(udts, with_offsets=not block.optimized, classic=block.classic)
     if block.kind == "UDT DB":
         assert block.type_name is not None
         udt_value = {m.name: m.value for m in block.members}
@@ -530,17 +554,91 @@ def flatten(block: Block, udts: dict[str, Udt], fb_members: tuple[Member, ...] |
     return flat.leaves, size
 
 
-def requires_s7_1500(members: tuple[Member, ...], udts: dict[str, Udt]) -> bool:
-    def walk(typ: Type) -> bool:
-        if isinstance(typ, Elem):
-            return typ.datatype in S7_1500_ONLY
-        if isinstance(typ, Arr):
-            return walk(typ.elem)
-        if isinstance(typ, Struct):
-            return any(walk(m.type) for m in typ.members)
-        return any(walk(m.type) for m in udts[typ.name].members)
+def base_type(datatype: str) -> str:
+    """``STRING`` or ``WSTRING`` for a string of any length, else ``datatype``."""
+    st = codec.string_type(datatype)
+    return st[0] if st is not None else datatype
 
-    return any(walk(m.type) for m in members)
+
+def supports(target: str, typ: Type, udts: dict[str, Udt]) -> bool:
+    """Whether ``target`` has every type in ``typ``."""
+    if isinstance(typ, Elem):
+        return base_type(typ.datatype) not in UNSUPPORTED[target]
+    if isinstance(typ, Arr):
+        return supports(target, typ.elem, udts)
+    members = typ.members if isinstance(typ, Struct) else udts[typ.name].members
+    return all(supports(target, m.type, udts) for m in members)
+
+
+def fits(target: str, members: tuple[Member, ...], udts: dict[str, Udt], optimized: bool) -> bool:
+    """Whether a block of ``members`` compiles on ``target``."""
+    if optimized and target == "S7-300":
+        return False
+    return all(supports(target, m.type, udts) for m in members)
+
+
+def requires_s7_1500(members: tuple[Member, ...], udts: dict[str, Udt]) -> bool:
+    return not all(supports("S7-1200", m.type, udts) for m in members)
+
+
+def _map_elements(value: Any, depth: int, fn: Any) -> Any:
+    """Apply ``fn`` to each element of a nested-list array value ``depth`` levels deep."""
+    if value is None:
+        return None
+    if depth == 0:
+        return fn(value)
+    return [_map_elements(v, depth - 1, fn) for v in value]
+
+
+def _strip_type(target: str, typ: Type, value: Any, udts: dict[str, Udt]) -> tuple[Type, Any] | None:
+    """``typ`` and ``value`` without what ``target`` lacks; None when nothing is left.
+
+    A UDT is kept whole or dropped: variants never redefine a UDT.
+    """
+    if isinstance(typ, (Elem, UdtRef)):
+        return (typ, value) if supports(target, typ, udts) else None
+    if isinstance(typ, Arr):
+        stripped = _strip_type(target, typ.elem, None, udts)
+        if stripped is None:
+            return None
+        if isinstance(typ.elem, Struct):
+            value = _map_elements(value, len(typ.dims), lambda v: _strip_value(target, typ.elem, v, udts))
+        return Arr(typ.dims, stripped[0]), value
+    kept = strip_members(target, typ.members, udts)
+    if not kept:
+        return None
+    return Struct(kept), _strip_value(target, typ, value, udts)
+
+
+def _strip_value(target: str, typ: Struct, value: Any, udts: dict[str, Udt]) -> Any:
+    """A struct's start value without the members ``target`` lacks."""
+    if not isinstance(value, dict):
+        return value
+    declared = {m.name: m.type for m in typ.members}
+    out = {}
+    for name, sub in value.items():
+        stripped = _strip_type(target, declared[name], sub, udts)
+        if stripped is not None:
+            out[name] = stripped[1]
+    return out
+
+
+def strip_members(target: str, members: tuple[Member, ...], udts: dict[str, Udt]) -> tuple[Member, ...]:
+    """``members`` without the ones, or the parts of them, that ``target`` lacks."""
+    kept = []
+    for member in members:
+        stripped = _strip_type(target, member.type, member.value, udts)
+        if stripped is not None:
+            kept.append(Member(member.name, stripped[0], stripped[1], member.write, member.section))
+    return tuple(kept)
+
+
+def variant_name(name: str, suffix: str) -> str:
+    """``GT_String_Std`` -> ``GT_String_V40_Std``; a name without _Opt/_Std gets the suffix at the end."""
+    for tail in ("_Opt", "_Std"):
+        if name.endswith(tail):
+            return f"{name[: -len(tail)]}_{suffix}{tail}"
+    return f"{name}_{suffix}"
 
 
 def scl_type(typ: Type) -> str:
@@ -584,5 +682,9 @@ __all__ = [
     "flatten",
     "literal",
     "requires_s7_1500",
+    "fits",
+    "strip_members",
+    "supports",
+    "variant_name",
     "scl_type",
 ]

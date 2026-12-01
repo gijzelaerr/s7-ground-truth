@@ -36,7 +36,8 @@
  "$defs": {
   "requires": {
    "type": "array",
-   "items": {"enum": ["S7-1200", "S7-1500"]},
+   "description": "The CPUs a block is meant for. S7-1200 is FW V4.1 and later; S7-1200 V4.0 lacks WCHAR and WSTRING; S7-300 blocks are classic STL sources",
+   "items": {"enum": ["S7-300", "S7-1200 V4.0", "S7-1200", "S7-1500"]},
    "minItems": 1,
    "uniqueItems": true
   },

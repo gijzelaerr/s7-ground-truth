@@ -18,8 +18,9 @@ from pathlib import Path
 from typing import Any
 
 from . import codec
-from .blocks import ALARM, BLOCKS, FB_COUNTER, OTHER_BLOCKS, UDTS
+from .blocks import ALARM, BLOCKS, FB_COUNTER, OTHER_BLOCKS, UDTS, VARIANTS
 from .model import (
+    TARGETS,
     Arr,
     Block,
     Elem,
@@ -27,11 +28,17 @@ from .model import (
     Leaf,
     Member,
     Struct,
+    Udt,
+    UdtRef,
     dtl_members,
+    fits,
     flatten,
     literal,
     requires_s7_1500,
     scl_type,
+    strip_members,
+    supports,
+    variant_name,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -52,17 +59,19 @@ def _attributes(typ: Any) -> str:
     return ""
 
 
-def _default_suffix(member: Member) -> str:
+def _default_suffix(member: Member, classic: bool = False) -> str:
     if member.value is None or not isinstance(member.type, Elem):
         return ""
     if isinstance(member.value, F):
         return f" := {member.value.literal}"
     if member.type.datatype == "DTL":
         raise ValueError(f"{member.name}: DTL defaults are not supported in declarations")
-    return f" := {literal(member.type.datatype, member.value)}"
+    return f" := {literal(member.type.datatype, member.value, classic)}"
 
 
-def declare(members: tuple[Member, ...], depth: int, language: str, with_defaults: bool) -> list[str]:
+def declare(
+    members: tuple[Member, ...], depth: int, language: str, with_defaults: bool, classic: bool = False
+) -> list[str]:
     """Declaration lines for ``members``, each with its comment."""
     lines = []
     pad = INDENT * depth
@@ -72,10 +81,10 @@ def declare(members: tuple[Member, ...], depth: int, language: str, with_default
         element = typ.elem if isinstance(typ, Arr) else typ
         if isinstance(element, Struct):
             lines.append(f"{pad}{member.name} : {scl_type(typ)}{note}")
-            lines += declare(element.members, depth + 1, language, with_defaults=False)
+            lines += declare(element.members, depth + 1, language, with_defaults=False, classic=classic)
             lines.append(f"{pad}END_STRUCT;")
             continue
-        default = _default_suffix(member) if with_defaults else ""
+        default = _default_suffix(member, classic) if with_defaults else ""
         lines.append(f"{pad}{member.name}{_attributes(typ)} : {scl_type(typ)}{default};{note}")
     return lines
 
@@ -95,6 +104,22 @@ def assignments(leaves: list[Leaf], prefix: str) -> list[str]:
 
 
 def db_source(block: Block, leaves: list[Leaf], language: str) -> list[str]:
+    if block.classic:
+        # The S7-300 knows no access attribute and no NON_RETAIN, and declares a DB as a STRUCT.
+        return [
+            f"// {block.name}: {block.title}",
+            f'DATA_BLOCK "{block.name}"',
+            "VERSION : 0.1",
+            f"{INDENT}STRUCT",
+            *declare(block.members, 2, language, with_defaults=False, classic=True),
+            f"{INDENT}END_STRUCT;",
+            "",
+            "BEGIN",
+            *assignments(leaves, block.name),
+            "END_DATA_BLOCK",
+            "",
+            "",
+        ]
     optimized = "TRUE" if block.optimized else "FALSE"
     lines = [
         f"// {block.name}: {block.title}",
@@ -111,15 +136,15 @@ def db_source(block: Block, leaves: list[Leaf], language: str) -> list[str]:
     return lines
 
 
-def udt_source(language: str) -> list[str]:
+def udt_source(language: str, udts: list[Udt] | None = None, classic: bool = False) -> list[str]:
     lines = [f"// {GENERATED}", "// Import this file first: the DBs below use these types.", ""]
-    for udt in UDTS.values():
+    for udt in UDTS.values() if udts is None else udts:
         lines += [
             f"// {udt.name}: {udt.title}",
             f'TYPE "{udt.name}"',
             "VERSION : 0.1",
             f"{INDENT}STRUCT",
-            *declare(udt.members, 2, language, with_defaults=True),
+            *declare(udt.members, 2, language, with_defaults=True, classic=classic),
             f"{INDENT}END_STRUCT;",
             "",
             "END_TYPE",
@@ -236,23 +261,69 @@ def leaf_json(leaf: Leaf, optimized: bool) -> dict[str, Any]:
     return out
 
 
+def _members(block: Block) -> tuple[Member, ...]:
+    if block.kind == "instance DB":
+        return FB_COUNTER
+    if block.kind == "UDT DB":
+        return UDTS[block.type_name].members  # type: ignore[index]
+    return block.members
+
+
+def _all_blocks() -> list[tuple[Block, list[str], list[str]]]:
+    """Every block with the CPUs it is meant for and the header lines of its source file.
+
+    A block of blocks.py is meant for every CPU but the S7-300 that has all its types. Then come the
+    variants: for each CPU in VARIANTS, a copy of each block it cannot hold, without the members it lacks.
+    """
+    out = []
+    for block in BLOCKS:
+        members = _members(block)
+        requires = [t for t in TARGETS if t != "S7-300" and fits(t, members, UDTS, block.optimized)]
+        needs_1500 = requires_s7_1500(members, UDTS)
+        out.append((block, requires, ["// S7-1500 only: the S7-1200 lacks some of these types."] if needs_1500 else []))
+    for target, spec in VARIANTS.items():
+        for block in BLOCKS:
+            if block.kind != "global DB":
+                continue  # only global DBs get variants
+            if spec["own_sources"] is False and fits(target, block.members, UDTS, block.optimized):
+                continue  # the block itself serves this CPU
+            if block.optimized and target == "S7-300":
+                continue
+            if not (fits(spec["from"], block.members, UDTS, block.optimized) or block.family in spec["also"]):
+                continue
+            members = strip_members(target, block.members, UDTS)
+            if not members:
+                continue
+            variant = Block(
+                variant_name(block.name, spec["suffix"]),
+                f"{block.family}_{spec['suffix']}",
+                members,
+                block.optimized,
+                block.number,
+                f"{spec['folder']}/{spec['files'].get(block.source, block.source)}",
+                block.role,
+                block.kind,
+                block.type_name,
+                f"{block.title} {spec['note']}",
+                classic=target == "S7-300",
+            )
+            out.append((variant, [target], [f"// {spec['header']}"]))
+    return out
+
+
 def build(language: str) -> tuple[dict[str, str], dict[str, Any]]:
     """``({source file: text}, expected_values)``."""
     files: dict[str, list[str]] = defaultdict(list)
     files["00_udts.udt"] = udt_source(language)
     blocks_json = []
-    for block in BLOCKS:
+    for block, requires, header in _all_blocks():
         fb = FB_COUNTER if block.kind == "instance DB" else None
         leaves, size = flatten(block, UDTS, fb)
-        members = block.members if block.kind == "global DB" else (fb or UDTS[block.type_name].members)  # type: ignore[index]
-        needs_1500 = requires_s7_1500(members, UDTS)
         if block.source == "60_fb_counter.scl":
             files[block.source] = fb_counter_source(block, leaves, language)
         else:
             if not files[block.source]:
-                files[block.source] = [f"// {GENERATED}", ""]
-                if needs_1500:
-                    files[block.source][1:1] = ["// S7-1500 only: the S7-1200 lacks some of these types."]
+                files[block.source] = [f"// {GENERATED}", *header, ""]
             files[block.source] += db_source(block, leaves, language)
         entry: dict[str, Any] = {
             "name": block.name,
@@ -262,7 +333,7 @@ def build(language: str) -> tuple[dict[str, str], dict[str, Any]]:
             "optimized": block.optimized,
             "role": block.role,
             "recommended_number": block.number,
-            "requires": ["S7-1500"] if needs_1500 else ["S7-1200", "S7-1500"],
+            "requires": requires,
             "source": f"sources/{block.source}",
             "title": block.title,
         }
@@ -273,6 +344,8 @@ def build(language: str) -> tuple[dict[str, str], dict[str, Any]]:
         entry["leaves"] = [leaf_json(leaf, block.optimized) for leaf in leaves]
         blocks_json.append(entry)
     files["70_program_alarm_s7-1500.scl"] = alarm_source(language)
+    s7_300_udts = [udt for udt in UDTS.values() if supports("S7-300", UdtRef(udt.name), UDTS)]
+    files[f"{VARIANTS['S7-300']['folder']}/00_udts.udt"] = udt_source(language, s7_300_udts, classic=True)
     for other in OTHER_BLOCKS:
         blocks_json.append({**other, "source": f"sources/{other['source']}", "leaves": []})
 
@@ -300,7 +373,7 @@ def write_outputs(out: Path, texts: dict[str, str], expected: dict[str, Any]) ->
     wanted: dict[Path, bytes] = {}
     for name, text in texts.items():
         data = text.replace("\n", "\r\n").encode("utf-8")
-        if name in BOM_SOURCES:
+        if Path(name).name in BOM_SOURCES:
             data = b"\xef\xbb\xbf" + data
         else:
             text.encode("ascii")  # every other source stays plain ASCII
@@ -319,7 +392,7 @@ def check_outputs(out: Path, texts: dict[str, str], expected: dict[str, Any]) ->
     stale = []
     for name, text in texts.items():
         data = text.replace("\n", "\r\n").encode("utf-8")
-        if name in BOM_SOURCES:
+        if Path(name).name in BOM_SOURCES:
             data = b"\xef\xbb\xbf" + data
         path = out / "sources" / name
         if not path.exists() or path.read_bytes() != data:

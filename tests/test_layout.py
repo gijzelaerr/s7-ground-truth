@@ -158,3 +158,54 @@ def test_unknown_struct_member_is_an_error() -> None:
 def test_out_of_range_value_is_an_error() -> None:
     with pytest.raises(ValueError):
         _offsets(Member("i", E("INT"), 40000))
+
+
+def _variant_offsets(name: str) -> tuple[dict[str, tuple[int, int | None]], int]:
+    from groundtruth.generate import _all_blocks
+
+    block = next(block for block, _requires, _header in _all_blocks() if block.name == name)
+    leaves, size = flatten(block, UDTS)
+    return {leaf.path[len(name) + 1 :]: (leaf.byte_offset, leaf.bit) for leaf in leaves}, size  # type: ignore[misc]
+
+
+def test_s7_1200_v40_scratch_closes_the_gap_of_the_wstring() -> None:
+    # GT_Scratch_Std without WLabel (WSTRING[10]): Duration moves up to where WLabel was.
+    offsets, size = _variant_offsets("GT_Scratch_V40_Std")
+    assert offsets == {
+        "Flag0": (0, 0),
+        "Flag1": (0, 1),
+        "Counter": (2, None),
+        "Total": (4, None),
+        "Ratio": (8, None),
+        "Precise": (12, None),
+        "Letter": (20, None),
+        "Label": (22, None),  # STRING[20]: 22 bytes
+        "Duration": (44, None),
+        "AlarmTrigger": (48, 0),
+        "AlarmValue": (50, None),
+    }
+    assert size == 54
+
+
+def test_s7_300_scratch_has_neither_lreal_nor_wstring() -> None:
+    offsets, size = _variant_offsets("GT_Scratch_300_Std")
+    assert offsets == {
+        "Flag0": (0, 0),
+        "Flag1": (0, 1),
+        "Counter": (2, None),
+        "Total": (4, None),
+        "Ratio": (8, None),
+        "Letter": (12, None),
+        "Label": (14, None),
+        "Duration": (36, None),
+        "AlarmTrigger": (40, 0),
+        "AlarmValue": (42, None),
+    }
+    assert size == 46
+
+
+def test_s7_300_e2e_db_keeps_the_known_layout() -> None:
+    variant, size = _variant_offsets("Read_only_300")
+    original = {leaf.path[len("Read_only.") :]: (leaf.byte_offset, leaf.bit) for leaf in flatten(BLOCKS[0], UDTS)[0]}
+    assert variant == original
+    assert size == 37

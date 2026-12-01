@@ -62,6 +62,8 @@ sources/                      TIA Portal sources (generated; CRLF line endings)
   60_fb_counter.scl           FB GT_FB_Counter, its instance DB, FC GT_Cyclic
   70_program_alarm_s7-1500.scl FB GT_FB_Alarm (Program_Alarm), its instance DB, FC GT_Cyclic_1500 (S7-1500 only)
   90_scratch.db               GT_Scratch_Opt/_Std (writable)
+  s7-1200-v4.0/               S7-1200 FW V4.0: the five files above that use WCHAR or WSTRING, without them
+  s7-300/                     S7-300: classic STL sources of every block it can hold (standard access only)
 expected_values.json          expected start values (generated)
 expected_values.schema.json   JSON Schema of expected_values.json
 check.py                      the checker
@@ -141,6 +143,9 @@ slightly between versions.
      `90_scratch.db`;
    - S7-1500 only: `11_elementary_s7-1500.db`, `12_system_types_s7-1500.db`, `31_time_s7-1500.db`,
      `70_program_alarm_s7-1500.scl` (after `90_scratch.db`).
+
+   For an S7-1200 on FW V4.0 or an S7-300, see
+   [Older CPUs](#older-cpus-s7-1200-fw-v40-and-s7-300) for the files to use instead.
 4. **Generate the blocks.** Right-click each source, in the same order, and
    choose *Generate blocks from source*. The UDTs have to exist before the DBs
    that use them, and the scratch DB before the alarm FB.
@@ -192,6 +197,8 @@ and python-snap7.
 uv sync
 uv run check.py --host PLC_ADDRESS                               # s7commplus, read-only, S7-1500
 uv run check.py --host PLC_ADDRESS --cpu s7-1200                 # skip the S7-1500-only DBs
+uv run check.py --host PLC_ADDRESS --cpu s7-1200-v4.0            # the FW V4.0 variants instead of the wide-string DBs
+uv run check.py --host PLC_ADDRESS --cpu s7-300 --protocol snap7 # the S7-300 set, rack 0 slot 2
 uv run check.py --host PLC_ADDRESS --protocol both               # also python-snap7 over PUT/GET
 uv run check.py --host PLC_ADDRESS --protocol snap7 --db-number GT_Array_Std=141
 uv run check.py --host PLC_ADDRESS --block GT_String --all       # one category, every row
@@ -313,7 +320,7 @@ versions. Where a row says "unsure", please report what your CPU does.**
 | LREAL | yes (seen on an S7-1200 with FW V4.x) | yes | `GT_Elementary` |
 | LWORD, LINT, ULINT | **no** | yes | `GT_Elementary1500` |
 | CHAR, STRING | yes | yes | `GT_Char`, `GT_String` |
-| WCHAR, WSTRING | yes (V4.x; unsure from which V4 release) | yes | `GT_Char`, `GT_String`, `GT_Unicode` |
+| WCHAR, WSTRING | FW V4.1+ (V4.0 lacks them) | yes | `GT_Char`, `GT_String`, `GT_Unicode`, `GT_Array`, `GT_Scratch` |
 | TIME, DATE, TIME_OF_DAY, DTL | yes | yes | `GT_Time` |
 | S5TIME, DATE_AND_TIME | **no** | yes | `GT_Time1500` |
 | LTIME, LTOD, LDT | **no** | yes | `GT_Time1500` |
@@ -329,9 +336,35 @@ WCHAR, WSTRING and DTL.
 
 On an S7-1200, skip `11_elementary_s7-1500.db`, `12_system_types_s7-1500.db`, `31_time_s7-1500.db` and
 `70_program_alarm_s7-1500.scl`, and run `check.py --cpu s7-1200`.
-`expected_values.json` lists the families in each block's `requires`. No block
-needs a different value per CPU family: blocks with the S7-1500-only types are
-left out on an S7-1200 rather than edited.
+`expected_values.json` lists the CPUs a block is meant for in its `requires`:
+`S7-300`, `S7-1200 V4.0`, `S7-1200` (FW V4.1 and later) and `S7-1500`. No block
+needs a different value per CPU: blocks with the S7-1500-only types are left
+out on an S7-1200 rather than edited.
+
+### Older CPUs: S7-1200 FW V4.0 and S7-300
+
+For these, `generate.py` derives variants from the blocks in `blocks.py`: the
+same blocks without the members the CPU lacks. Every value a variant keeps is
+the same as in its block. Removing a member moves the members after it, so a
+`_Std` variant has offsets of its own; `expected_values.json` lists each variant
+as a block of its own, with the CPU alone in its `requires`. A variant is named
+after its block with `_V40` or `_300` before `_Opt`/`_Std` (`GT_String_V40_Opt`,
+`GT_Scratch_300_Std`, `Read_only_300`), and keeps its block's recommended number,
+since a PLC holds only one of the two.
+
+- **S7-1200 FW V4.0** has no WCHAR or WSTRING. Import the S7-1200 files as above,
+  but take `20_strings.db`, `21_chars.db`, `22_unicode.db`, `40_arrays.db` and
+  `90_scratch.db` from `sources/s7-1200-v4.0/` instead of `sources/`. Run
+  `check.py --cpu s7-1200-v4.0`.
+- **S7-300** has only the classic STEP 7 types: BOOL, BYTE, WORD, DWORD, INT,
+  DINT, REAL, CHAR, STRING, TIME, S5TIME, DATE, TIME_OF_DAY and DATE_AND_TIME,
+  and only standard access. `sources/s7-300/` is a complete set: import its files
+  only, `00_udts.udt` first. It holds the `_Std` variant of each family the
+  S7-1200 has, plus S5TIME and DATE_AND_TIME from `GT_Time1500` (in
+  `31_s5time_dt.db`). It has no UDT DB, no FB and no alarm, and `GT_UDT_Sample`
+  (which holds a DTL) is left out, so the `Sample` member of `GT_Struct` is too.
+  The S7-300 speaks only the classic protocol: run `check.py --cpu s7-300
+  --protocol snap7`, which uses rack 0, slot 2 unless `--slot` says otherwise.
 
 ### Communication and security
 
@@ -395,6 +428,16 @@ These are the constructs least certain to import cleanly. Fix them in
 - **The 1500-only types in non-optimized DBs** (`GT_Elementary1500_Std`,
   `GT_Time1500_Std`). If TIA refuses them, remove the `_Std` variant of those
   families.
+
+- **The S7-300 sources** (`sources/s7-300/`) have not been imported anywhere
+  yet. They follow the classic STL source form: no `S7_Optimized_Access`
+  attribute, no `NON_RETAIN`, members in `STRUCT ... END_STRUCT;`, and the
+  classic literals `B#16#0F`, `W#16#ABCD`, `DW#16#12345678` and `L#42` for
+  BYTE, WORD, DWORD and DINT. TIA's own export for an S7-300 may differ; a
+  *Generate source from blocks* export of any DB on an S7-300 shows what to
+  copy.
+- **The S7-1200 FW V4.0 variants** use the same syntax as the other sources and
+  have not been imported yet either.
 
 ### Layout assumptions
 

@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from groundtruth import generate
+from groundtruth import generate, model
 from groundtruth.model import literal
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCES = sorted((ROOT / "sources").iterdir())
+SOURCES = sorted(path for path in (ROOT / "sources").rglob("*") if path.is_file())
 
 
 def test_committed_outputs_are_up_to_date() -> None:
@@ -27,7 +27,7 @@ def test_schema_accepts_expected_values() -> None:
     jsonschema.validate(data, schema)
 
 
-@pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.relative_to(ROOT / "sources").as_posix())
 def test_sources_are_ascii_except_the_unicode_db(path: Path) -> None:
     data = path.read_bytes()
     if path.name in generate.BOM_SOURCES:
@@ -38,7 +38,7 @@ def test_sources_are_ascii_except_the_unicode_db(path: Path) -> None:
     assert b"\r\n" in data and b"\n" not in data.replace(b"\r\n", b"")
 
 
-@pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.relative_to(ROOT / "sources").as_posix())
 def test_every_declaration_has_its_own_comment(path: Path) -> None:
     text = path.read_text(encoding="utf-8-sig")
     declarations = [line for line in text.splitlines() if re.match(r"^\s+\w+(\s*\{.*\})?\s*:\s*(?!=)", line)]
@@ -48,7 +48,7 @@ def test_every_declaration_has_its_own_comment(path: Path) -> None:
         assert line.rstrip().endswith(f"// {name} [en-US]"), line
 
 
-@pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.relative_to(ROOT / "sources").as_posix())
 def test_blocks_are_balanced(path: Path) -> None:
     text = path.read_text(encoding="utf-8-sig")
     for opening, closing in (
@@ -85,10 +85,45 @@ def test_expected_values_cover_every_start_value_assignment() -> None:
 def test_requirements_follow_the_types() -> None:
     _, expected = generate.build("en-US")
     by_family = {block["name"]: block["requires"] for block in expected["blocks"]}
-    assert by_family["GT_Elementary_Std"] == ["S7-1200", "S7-1500"]
+    assert by_family["GT_Elementary_Std"] == ["S7-1200 V4.0", "S7-1200", "S7-1500"]
+    assert by_family["GT_String_Std"] == ["S7-1200", "S7-1500"]
     assert by_family["GT_Elementary1500_Std"] == ["S7-1500"]
     assert by_family["GT_Time1500_Opt"] == ["S7-1500"]
     assert by_family["GT_FB_Alarm_DB"] == ["S7-1500"]
+    assert by_family["GT_String_V40_Opt"] == ["S7-1200 V4.0"]
+    assert by_family["GT_Time1500_300_Std"] == ["S7-300"]
+    assert by_family["Read_only_300"] == ["S7-300"]
+
+
+@pytest.mark.parametrize("target", ["S7-300", "S7-1200 V4.0", "S7-1200", "S7-1500"])
+def test_every_target_has_one_block_per_number(target: str) -> None:
+    _, expected = generate.build("en-US")
+    numbers = [b["recommended_number"] for b in expected["blocks"] if target in b["requires"]]
+    assert len(numbers) == len(set(numbers))
+
+
+def test_variants_hold_only_the_types_of_their_cpu() -> None:
+    _, expected = generate.build("en-US")
+    for block in expected["blocks"]:
+        datatypes = {leaf["datatype"].split("[")[0] for leaf in block["leaves"]}
+        if block["requires"] == ["S7-300"]:
+            assert not block["optimized"]
+            assert datatypes <= model.CLASSIC_TYPES, block["name"]
+        if "S7-1200 V4.0" in block["requires"]:
+            assert not datatypes & {"WCHAR", "WSTRING"}, block["name"]
+
+
+def test_variants_keep_their_start_values() -> None:
+    _, expected = generate.build("en-US")
+    by_name = {block["name"]: block for block in expected["blocks"]}
+    for variant, original in [
+        ("GT_Array_V40_Std", "GT_Array_Std"),
+        ("GT_Struct_300_Std", "GT_Struct_Std"),
+        ("GT_Time1500_300_Std", "GT_Time1500_Std"),
+    ]:
+        values = {leaf["path"].split(".", 1)[1]: leaf["value"] for leaf in by_name[original]["leaves"]}
+        for leaf in by_name[variant]["leaves"]:
+            assert leaf["value"] == values[leaf["path"].split(".", 1)[1]], leaf["path"]
 
 
 @pytest.mark.parametrize(
