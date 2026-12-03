@@ -21,8 +21,8 @@ CPU or about the library, not about someone's test DB. The project has three par
 > **Status:** the S7-1500 set has been imported into TIA Portal V21 and read from
 > one S7-1500 (2026-12-03). With the DTL start values corrected in TIA, every
 > value and offset matches. The sources now set them the same way, but have not
-> been imported again since. `--write` has not been tried on a PLC, and neither
-> have the S7-1200 and S7-300 sets. [What may need fixing in TIA](#what-may-need-fixing-in-tia)
+> been imported again since. `--write` passed on the same CPU with both libraries.
+> The S7-1200 and S7-300 sets have not been tried yet. [What may need fixing in TIA](#what-may-need-fixing-in-tia)
 > lists the constructs most likely to need fixes. Please fix the model in
 > `groundtruth/blocks.py` or the generator, not only the generated sources, so
 > `expected_values.json` stays in step.
