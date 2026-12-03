@@ -77,9 +77,16 @@ def test_expected_values_cover_every_start_value_assignment() -> None:
     texts, expected = generate.build("en-US")
     assigned = sum(len(re.findall(r"^   \S.* := .*;$", t, re.M)) for t in texts.values())
     leaves = [leaf for block in expected["blocks"] for leaf in block["leaves"] if leaf["start_value_from"] == "DB"]
-    dtl = sum(1 for leaf in leaves if leaf["datatype"] == "DTL")
     fb_code = 2  # #Count and #Busy in GT_FB_Counter's body (the IF body is indented deeper)
-    assert assigned == len(leaves) - dtl + 8 * dtl + fb_code
+    assert assigned == len(leaves) + fb_code
+
+
+def test_dtl_start_values_are_one_literal() -> None:
+    """TIA drops a DTL start value that is set member by member."""
+    texts, _ = generate.build("en-US")
+    assert "   DtlMax := DTL#2262-04-11-23:47:16.854775807;" in texts["30_time.db"]
+    assert "   Stamp := DTL#2026-11-30-12:34:56.123456789;" in texts["51_udt_db.db"]
+    assert not any(re.search(r"\.(YEAR|NANOSECOND) :=", text) for text in texts.values())
 
 
 def test_requirements_follow_the_types() -> None:

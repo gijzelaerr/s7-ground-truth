@@ -33,30 +33,9 @@ BEGIN
    TodMin := TOD#00:00:00.000;
    TodMax := TOD#23:59:59.999;
    TodNoon := TOD#12:34:56.789;
-   DtlMin.YEAR := 1970;
-   DtlMin.MONTH := 1;
-   DtlMin.DAY := 1;
-   DtlMin.WEEKDAY := 5;
-   DtlMin.HOUR := 0;
-   DtlMin.MINUTE := 0;
-   DtlMin.SECOND := 0;
-   DtlMin.NANOSECOND := 0;
-   DtlMax.YEAR := 2262;
-   DtlMax.MONTH := 4;
-   DtlMax.DAY := 11;
-   DtlMax.WEEKDAY := 6;
-   DtlMax.HOUR := 23;
-   DtlMax.MINUTE := 47;
-   DtlMax.SECOND := 16;
-   DtlMax.NANOSECOND := 854775807;
-   DtlDay.YEAR := 2026;
-   DtlDay.MONTH := 11;
-   DtlDay.DAY := 30;
-   DtlDay.WEEKDAY := 2;
-   DtlDay.HOUR := 12;
-   DtlDay.MINUTE := 34;
-   DtlDay.SECOND := 56;
-   DtlDay.NANOSECOND := 123456789;
+   DtlMin := DTL#1970-01-01-00:00:00.000000000;
+   DtlMax := DTL#2262-04-11-23:47:16.854775807;
+   DtlDay := DTL#2026-11-30-12:34:56.123456789;
 END_DATA_BLOCK
 
 
@@ -93,28 +72,7 @@ BEGIN
    TodMin := TOD#00:00:00.000;
    TodMax := TOD#23:59:59.999;
    TodNoon := TOD#12:34:56.789;
-   DtlMin.YEAR := 1970;
-   DtlMin.MONTH := 1;
-   DtlMin.DAY := 1;
-   DtlMin.WEEKDAY := 5;
-   DtlMin.HOUR := 0;
-   DtlMin.MINUTE := 0;
-   DtlMin.SECOND := 0;
-   DtlMin.NANOSECOND := 0;
-   DtlMax.YEAR := 2262;
-   DtlMax.MONTH := 4;
-   DtlMax.DAY := 11;
-   DtlMax.WEEKDAY := 6;
-   DtlMax.HOUR := 23;
-   DtlMax.MINUTE := 47;
-   DtlMax.SECOND := 16;
-   DtlMax.NANOSECOND := 854775807;
-   DtlDay.YEAR := 2026;
-   DtlDay.MONTH := 11;
-   DtlDay.DAY := 30;
-   DtlDay.WEEKDAY := 2;
-   DtlDay.HOUR := 12;
-   DtlDay.MINUTE := 34;
-   DtlDay.SECOND := 56;
-   DtlDay.NANOSECOND := 123456789;
+   DtlMin := DTL#1970-01-01-00:00:00.000000000;
+   DtlMax := DTL#2262-04-11-23:47:16.854775807;
+   DtlDay := DTL#2026-11-30-12:34:56.123456789;
 END_DATA_BLOCK

@@ -31,7 +31,6 @@ from .model import (
     Struct,
     Udt,
     UdtRef,
-    dtl_members,
     fits,
     flatten,
     literal,
@@ -107,10 +106,7 @@ def assignments(leaves: list[Leaf], prefix: str) -> list[str]:
         if leaf.start_value_from != "DB":
             continue
         path = scl_name(leaf.path[len(prefix) + 1 :])
-        if leaf.datatype == "DTL":
-            lines += [f"{INDENT}{path}.{part} := {value};" for part, value in dtl_members(leaf.value)]
-        else:
-            lines.append(f"{INDENT}{path} := {leaf.literal};")
+        lines.append(f"{INDENT}{path} := {leaf.literal};")
     return lines
 
 

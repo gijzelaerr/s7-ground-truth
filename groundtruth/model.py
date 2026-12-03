@@ -657,20 +657,6 @@ def scl_type(typ: Type) -> str:
     return "Struct"
 
 
-def dtl_members(value: str) -> list[tuple[str, int]]:
-    moment, ns = codec.parse_iso(value)
-    return [
-        ("YEAR", moment.year),
-        ("MONTH", moment.month),
-        ("DAY", moment.day),
-        ("WEEKDAY", codec.weekday_of(moment)),
-        ("HOUR", moment.hour),
-        ("MINUTE", moment.minute),
-        ("SECOND", moment.second),
-        ("NANOSECOND", ns),
-    ]
-
-
 __all__ = [
     "Arr",
     "Block",

@@ -19,9 +19,10 @@ CPU or about the library, not about someone's test DB. The project has three par
   python-snap7) and prints a pass/fail table.
 
 > **Status:** the S7-1500 set has been imported into TIA Portal V21 and read from
-> one S7-1500 (2026-12-03). Everything matches except the DTL start values, which
-> read back as 1970-01-01; why is still open. The S7-1200 and S7-300 sets have
-> not been tried yet. [What may need fixing in TIA](#what-may-need-fixing-in-tia)
+> one S7-1500 (2026-12-03). With the DTL start values corrected in TIA, every
+> value and offset matches. The sources now set them the same way, but have not
+> been imported again since. `--write` has not been tried on a PLC, and neither
+> have the S7-1200 and S7-300 sets. [What may need fixing in TIA](#what-may-need-fixing-in-tia)
 > lists the constructs most likely to need fixes. Please fix the model in
 > `groundtruth/blocks.py` or the generator, not only the generated sources, so
 > `expected_values.json` stays in step.
@@ -401,9 +402,10 @@ These are the constructs least certain to import cleanly. Fix them in
   exactly.
 - **Date limits:** `D#2168-12-31`, `DT#2089-12-31-23:59:59.999`,
   `LDT#2262-04-11-23:47:16.854775807`, DTL 2262-04-11 (also on the S7-1200).
-- **DTL start values set member by member** (read back as the 1970 default on the
-  first S7-1500, see the status above), including `WEEKDAY`, and the
-  `{InstructionName := 'DTL'; LibVersion := '1.0'}` attribute on DTL members
+- **DTL start values** are one literal (`DtlMax :=
+  DTL#2262-04-11-23:47:16.854775807;`). Set member by member (`DtlMax.YEAR :=
+  2262;`), they read back as the 1970 default on the first S7-1500.
+- **The attribute on DTL members**, `{InstructionName := 'DTL'; LibVersion := '1.0'}`
   (copied from a TIA export).
 - **String escapes and lengths:** `'It$'s $$5, A$TB'`, empty `''` and
   `WSTRING#''`, a 254-character literal on one line.
