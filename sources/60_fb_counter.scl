@@ -15,8 +15,8 @@ VERSION : 0.1
    END_VAR
    VAR
       Total : DInt := 1000;   // Total [en-US]
-      Name : String[16] := 'counter';   // Name [en-US]
-      Limits : Array[0..2] of Int;   // Limits [en-US]
+      "Name" : String[16] := 'counter';   // Name [en-US]
+      "Limits" : Array[0..2] of Int;   // Limits [en-US]
    END_VAR
 
 BEGIN
@@ -37,10 +37,10 @@ NON_RETAIN
 
 BEGIN
    Step := 7;
-   Name := 'instance';
-   Limits[0] := -10;
-   Limits[1] := 0;
-   Limits[2] := 10;
+   "Name" := 'instance';
+   "Limits"[0] := -10;
+   "Limits"[1] := 0;
+   "Limits"[2] := 10;
 END_DATA_BLOCK
 
 

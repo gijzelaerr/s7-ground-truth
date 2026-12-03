@@ -74,7 +74,7 @@ BEGIN
    RealMax := 3.402823e+38;
    RealMinNormal := 1.175495e-38;
    LRealFrac := 123.456789012345;
-   LRealNeg := -2.718281828459045;
+   LRealNeg := -2.71828182845905;
    LRealMax := 1.7976931348623157e+308;
    LRealMinNormal := 2.2250738585072014e-308;
    ByteZero := BYTE#16#00;
@@ -157,7 +157,7 @@ BEGIN
    RealMax := 3.402823e+38;
    RealMinNormal := 1.175495e-38;
    LRealFrac := 123.456789012345;
-   LRealNeg := -2.718281828459045;
+   LRealNeg := -2.71828182845905;
    LRealMax := 1.7976931348623157e+308;
    LRealMinNormal := 2.2250738585072014e-308;
    ByteZero := BYTE#16#00;

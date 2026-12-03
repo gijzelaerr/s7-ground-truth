@@ -7,7 +7,7 @@ VERSION : 0.1
    STRUCT
       Flag0 : Bool;   // Flag0 [en-US]
       Flag1 : Bool;   // Flag1 [en-US]
-      Counter : Int;   // Counter [en-US]
+      "Counter" : Int;   // Counter [en-US]
       Total : DInt;   // Total [en-US]
       Ratio : Real;   // Ratio [en-US]
       Letter : Char;   // Letter [en-US]
@@ -20,7 +20,7 @@ VERSION : 0.1
 BEGIN
    Flag0 := FALSE;
    Flag1 := TRUE;
-   Counter := 0;
+   "Counter" := 0;
    Total := L#-1;
    Ratio := 0.5;
    Letter := 'a';

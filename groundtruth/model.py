@@ -498,6 +498,8 @@ class Flattener:
         if isinstance(elem, Elem) and elem.datatype == "BOOL":
             cursor = _Cursor()
             for index in indices:
+                if index[-1] == typ.dims[-1][0]:
+                    cursor.close_bits()  # each row starts on a new byte (seen on an S7-1500)
                 self._elem(
                     _index_path(path, index),
                     "BOOL",

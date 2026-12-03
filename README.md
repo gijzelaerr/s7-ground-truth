@@ -18,10 +18,11 @@ CPU or about the library, not about someone's test DB. The project has three par
 - `check.py`: reads a PLC with s7commplus (and, for the non-optimized DBs, with
   python-snap7) and prints a pass/fail table.
 
-> **Status:** these sources were generated without TIA Portal and have not been
-> compiled yet. The first import will probably need small fixes;
-> [What may need fixing in TIA](#what-may-need-fixing-in-tia) lists the
-> constructs most likely to need them. Please fix the model in
+> **Status:** the S7-1500 set has been imported into TIA Portal V21 and read from
+> one S7-1500 (2026-12-03). Everything matches except the DTL start values, which
+> read back as 1970-01-01; why is still open. The S7-1200 and S7-300 sets have
+> not been tried yet. [What may need fixing in TIA](#what-may-need-fixing-in-tia)
+> lists the constructs most likely to need fixes. Please fix the model in
 > `groundtruth/blocks.py` or the generator, not only the generated sources, so
 > `expected_values.json` stays in step.
 
@@ -385,6 +386,8 @@ report.
 These are the constructs least certain to import cleanly. Fix them in
 `groundtruth/blocks.py`, `model.py` or `generate.py` and regenerate.
 
+- **Member names that are keywords:** TIA V21 refuses `Name`, `Limits` and
+  `Counter` unquoted, so the generator quotes them (`_QUOTED_NAMES`).
 - **Typed literals for range limits:** `INT#-32768`, `DINT#-2147483648`,
   `LINT#-9223372036854775808`, `ULINT#18446744073709551615`, `UDINT#4294967295`,
   `USINT#255`.
@@ -398,7 +401,8 @@ These are the constructs least certain to import cleanly. Fix them in
   exactly.
 - **Date limits:** `D#2168-12-31`, `DT#2089-12-31-23:59:59.999`,
   `LDT#2262-04-11-23:47:16.854775807`, DTL 2262-04-11 (also on the S7-1200).
-- **DTL start values set member by member**, including `WEEKDAY`, and the
+- **DTL start values set member by member** (read back as the 1970 default on the
+  first S7-1500, see the status above), including `WEEKDAY`, and the
   `{InstructionName := 'DTL'; LibVersion := '1.0'}` attribute on DTL members
   (copied from a TIA export).
 - **String escapes and lengths:** `'It$'s $$5, A$TB'`, empty `''` and

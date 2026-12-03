@@ -117,6 +117,15 @@ def test_array_of_bool_packs_bits_and_rounds_to_even() -> None:
     assert size == 3
 
 
+def test_each_row_of_a_bool_matrix_starts_on_a_new_byte() -> None:
+    # As a CPU 1512SP F-1 PN holds it: GT_Array_Std.BoolMatrix reads back as 05 02.
+    offsets, size = _offsets(Member("m", Arr(((0, 1), (0, 2)), E("BOOL")), [[True, False, True], [False, True, False]]))
+    assert offsets["m[0,2]"] == (0, 2)
+    assert offsets["m[1,0]"] == (1, 0)
+    assert offsets["m[1,2]"] == (1, 2)
+    assert size == 2
+
+
 def test_negative_lower_bound_and_matrix_order() -> None:
     offsets, _ = _offsets(
         Member("r", Arr(((-2, 2),), E("REAL")), None),

@@ -145,3 +145,13 @@ def test_variants_keep_their_start_values() -> None:
 )
 def test_literals(datatype: str, value: object, text: str) -> None:
     assert literal(datatype, value) == text
+
+
+def test_names_that_tia_takes_for_keywords_are_quoted() -> None:
+    assert generate.scl_name("Counter") == '"Counter"'
+    assert generate.scl_name("Outer.Name") == 'Outer."Name"'
+    assert generate.scl_name("Limits[0]") == '"Limits"[0]'
+    assert generate.scl_name("Count") == "Count"
+    unquoted = re.compile(r"^[ .A-Za-z0-9_]*(?<![A-Za-z0-9_])(Counter|Limits|Name)(\[[0-9]+])? *:", re.MULTILINE)
+    for path in SOURCES:
+        assert not unquoted.search(path.read_text(encoding="utf-8-sig")), path.name

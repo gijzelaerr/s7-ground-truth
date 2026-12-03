@@ -15,7 +15,7 @@ VERSION : 0.1
                Code : Word;   // Code [en-US]
             END_STRUCT;
          END_STRUCT;
-         Name : String[8];   // Name [en-US]
+         "Name" : String[8];   // Name [en-US]
       END_STRUCT;
       Point : "GT_UDT_Point";   // Point [en-US]
       Mixed : Struct   // Mixed [en-US]
@@ -32,7 +32,7 @@ BEGIN
    Outer.Inner.X := 3.25;
    Outer.Inner.Deep.Flag := TRUE;
    Outer.Inner.Deep.Code := W#16#C0DE;
-   Outer.Name := 'outer';
+   Outer."Name" := 'outer';
    Point.X := 10.5;
    Mixed.Tag := 'M';
    Mixed.P.Valid := FALSE;

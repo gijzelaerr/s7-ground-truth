@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -53,6 +54,16 @@ def comment(name: str, language: str) -> str:
     return f"{name} [{language}]"
 
 
+# Member names TIA Portal V21 takes for keywords unless they are quoted (seen on import).
+_QUOTED_NAMES = frozenset({"Counter", "Limits", "Name"})
+_NAME_IN_PATH = re.compile(r"[A-Za-z_]\w*")
+
+
+def scl_name(path: str) -> str:
+    """``path`` (a member name or a dotted path) with the names that TIA takes for keywords quoted."""
+    return _NAME_IN_PATH.sub(lambda m: f'"{m[0]}"' if m[0] in _QUOTED_NAMES else m[0], path)
+
+
 def _attributes(typ: Any) -> str:
     if isinstance(typ, Elem) and typ.datatype == "DTL":
         return " {InstructionName := 'DTL'; LibVersion := '1.0'}"
@@ -80,12 +91,12 @@ def declare(
         typ = member.type
         element = typ.elem if isinstance(typ, Arr) else typ
         if isinstance(element, Struct):
-            lines.append(f"{pad}{member.name} : {scl_type(typ)}{note}")
+            lines.append(f"{pad}{scl_name(member.name)} : {scl_type(typ)}{note}")
             lines += declare(element.members, depth + 1, language, with_defaults=False, classic=classic)
             lines.append(f"{pad}END_STRUCT;")
             continue
         default = _default_suffix(member, classic) if with_defaults else ""
-        lines.append(f"{pad}{member.name}{_attributes(typ)} : {scl_type(typ)}{default};{note}")
+        lines.append(f"{pad}{scl_name(member.name)}{_attributes(typ)} : {scl_type(typ)}{default};{note}")
     return lines
 
 
@@ -95,7 +106,7 @@ def assignments(leaves: list[Leaf], prefix: str) -> list[str]:
     for leaf in leaves:
         if leaf.start_value_from != "DB":
             continue
-        path = leaf.path[len(prefix) + 1 :]
+        path = scl_name(leaf.path[len(prefix) + 1 :])
         if leaf.datatype == "DTL":
             lines += [f"{INDENT}{path}.{part} := {value};" for part, value in dtl_members(leaf.value)]
         else:
