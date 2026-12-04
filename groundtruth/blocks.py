@@ -15,6 +15,12 @@ def _seq(*members: Member) -> tuple[Member, ...]:
     return members
 
 
+# Structs led by a BOOL: their optimized element size can differ from the non-optimized one.
+_FLAG_STRUCT = Struct(_seq(Member("Flag", E("BOOL"))))
+_FLAG_WORD_STRUCT = Struct(_seq(Member("Flag", E("BOOL")), Member("Code", E("WORD"))))
+_FLAG_BYTE_STRUCT = Struct(_seq(Member("Flag", E("BOOL")), Member("Tag", E("BYTE"))))
+
+
 # --------------------------------------------------------------------------- UDTs
 
 UDTS: dict[str, Udt] = {
@@ -41,6 +47,15 @@ UDTS: dict[str, Udt] = {
                 Member("Stamp", E("DTL")),
             ),
             title="A UDT with a nested UDT, an array and a DTL.",
+        ),
+        Udt(
+            "GT_UDT_Stride",
+            _seq(
+                Member("Flags", Arr(((0, 2),), _FLAG_STRUCT)),
+                Member("Grid", Arr(((0, 1), (0, 2)), _FLAG_STRUCT)),
+                Member("After", E("INT"), 0x0101),
+            ),
+            title="1-D and 2-D arrays of one-BOOL structs, then an INT: read whole, it shows each element's position.",
         ),
     )
 }
@@ -210,6 +225,20 @@ _ARRAYS = _seq(
     Member("UdtArr", Arr(((1, 2),), UdtRef("GT_UDT_Point")), [{"X": F("1.0"), "Y": F("-2.0")}, {}]),
     Member("BoolArr", Arr(((0, 9),), E("BOOL")), [True, False, False, True, True, False, True, False, False, True]),
     Member("BoolMatrix", Arr(((0, 1), (0, 2)), E("BOOL")), [[True, False, True], [False, True, False]]),
+    Member("FlagArr", Arr(((0, 2),), _FLAG_STRUCT), [{"Flag": True}, {"Flag": False}, {"Flag": True}]),
+    Member(
+        "FlagWordArr",
+        Arr(((0, 2),), _FLAG_WORD_STRUCT),
+        [{"Flag": True, "Code": 0x1111}, {"Flag": False, "Code": 0x2222}, {"Flag": True, "Code": 0x3333}],
+    ),
+    Member(
+        "FlagMatrix",
+        Arr(((0, 1), (0, 2)), _FLAG_BYTE_STRUCT),
+        [
+            [{"Flag": True, "Tag": 0x11}, {"Flag": True, "Tag": 0x12}, {"Flag": False, "Tag": 0x13}],
+            [{"Flag": False, "Tag": 0x21}, {"Flag": False, "Tag": 0x22}, {"Flag": False, "Tag": 0x23}],
+        ],
+    ),
 )
 
 _STRUCTS = _seq(
@@ -251,6 +280,18 @@ _STRUCTS = _seq(
         {"Tag": "M", "P": {"Valid": False}, "Values": [-1, 0, 1]},
     ),
     Member("LastFlag", E("BOOL"), True),
+    Member(
+        "Strided",
+        UdtRef("GT_UDT_Stride"),
+        {
+            "Flags": [{"Flag": True}, {"Flag": False}, {"Flag": True}],
+            "Grid": [
+                [{"Flag": True}, {"Flag": True}, {"Flag": False}],
+                [{"Flag": False}, {"Flag": False}, {"Flag": False}],
+            ],
+            "After": 0x7777,
+        },
+    ),
 )
 
 _UDT_DB = _seq(
@@ -336,10 +377,15 @@ def _pair(
     role: str = "read-only",
     kind: str = "global DB",
     type_name: str | None = None,
+    version: str = "0.1",
 ) -> list[Block]:
     return [
-        Block(f"{family}_Opt", family, members, True, numbers[0], source, role, kind, type_name, title),
-        Block(f"{family}_Std", family, members, False, numbers[1], source, role, kind, type_name, title),
+        Block(
+            f"{family}_Opt", family, members, True, numbers[0], source, role, kind, type_name, title, version=version
+        ),
+        Block(
+            f"{family}_Std", family, members, False, numbers[1], source, role, kind, type_name, title, version=version
+        ),
     ]
 
 
@@ -426,8 +472,16 @@ BLOCKS: list[Block] = [
         (40, 41),
         "40_arrays.db",
         "1-D, 2-D and 3-D arrays, non-zero and negative lower bounds, arrays of BOOL, STRING, structs and UDTs.",
+        version="0.2",
     ),
-    *_pair("GT_Struct", _STRUCTS, (50, 51), "50_structs.db", "Nested structs and UDTs; UDT defaults as start values."),
+    *_pair(
+        "GT_Struct",
+        _STRUCTS,
+        (50, 51),
+        "50_structs.db",
+        "Nested structs and UDTs; UDT defaults as start values.",
+        version="0.2",
+    ),
     *_pair(
         "GT_UdtDb",
         _UDT_DB,

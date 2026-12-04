@@ -4,7 +4,7 @@
 // GT_Array_V40_Opt: 1-D, 2-D and 3-D arrays, non-zero and negative lower bounds, arrays of BOOL, STRING, structs and UDTs. FW V4.0 variant: without WCHAR and WSTRING, which the S7-1200 has from FW V4.1.
 DATA_BLOCK "GT_Array_V40_Opt"
 { S7_Optimized_Access := 'TRUE' }
-VERSION : 0.1
+VERSION : 0.2
 NON_RETAIN
    VAR
       IntArr : Array[0..4] of Int;   // IntArr [en-US]
@@ -24,6 +24,17 @@ NON_RETAIN
       UdtArr : Array[1..2] of "GT_UDT_Point";   // UdtArr [en-US]
       BoolArr : Array[0..9] of Bool;   // BoolArr [en-US]
       BoolMatrix : Array[0..1, 0..2] of Bool;   // BoolMatrix [en-US]
+      FlagArr : Array[0..2] of Struct   // FlagArr [en-US]
+         Flag : Bool;   // Flag [en-US]
+      END_STRUCT;
+      FlagWordArr : Array[0..2] of Struct   // FlagWordArr [en-US]
+         Flag : Bool;   // Flag [en-US]
+         Code : Word;   // Code [en-US]
+      END_STRUCT;
+      FlagMatrix : Array[0..1, 0..2] of Struct   // FlagMatrix [en-US]
+         Flag : Bool;   // Flag [en-US]
+         Tag : Byte;   // Tag [en-US]
+      END_STRUCT;
    END_VAR
 
 
@@ -92,13 +103,34 @@ BEGIN
    BoolMatrix[1,0] := FALSE;
    BoolMatrix[1,1] := TRUE;
    BoolMatrix[1,2] := FALSE;
+   FlagArr[0].Flag := TRUE;
+   FlagArr[1].Flag := FALSE;
+   FlagArr[2].Flag := TRUE;
+   FlagWordArr[0].Flag := TRUE;
+   FlagWordArr[0].Code := WORD#16#1111;
+   FlagWordArr[1].Flag := FALSE;
+   FlagWordArr[1].Code := WORD#16#2222;
+   FlagWordArr[2].Flag := TRUE;
+   FlagWordArr[2].Code := WORD#16#3333;
+   FlagMatrix[0,0].Flag := TRUE;
+   FlagMatrix[0,0].Tag := BYTE#16#11;
+   FlagMatrix[0,1].Flag := TRUE;
+   FlagMatrix[0,1].Tag := BYTE#16#12;
+   FlagMatrix[0,2].Flag := FALSE;
+   FlagMatrix[0,2].Tag := BYTE#16#13;
+   FlagMatrix[1,0].Flag := FALSE;
+   FlagMatrix[1,0].Tag := BYTE#16#21;
+   FlagMatrix[1,1].Flag := FALSE;
+   FlagMatrix[1,1].Tag := BYTE#16#22;
+   FlagMatrix[1,2].Flag := FALSE;
+   FlagMatrix[1,2].Tag := BYTE#16#23;
 END_DATA_BLOCK
 
 
 // GT_Array_V40_Std: 1-D, 2-D and 3-D arrays, non-zero and negative lower bounds, arrays of BOOL, STRING, structs and UDTs. FW V4.0 variant: without WCHAR and WSTRING, which the S7-1200 has from FW V4.1.
 DATA_BLOCK "GT_Array_V40_Std"
 { S7_Optimized_Access := 'FALSE' }
-VERSION : 0.1
+VERSION : 0.2
 NON_RETAIN
    VAR
       IntArr : Array[0..4] of Int;   // IntArr [en-US]
@@ -118,6 +150,17 @@ NON_RETAIN
       UdtArr : Array[1..2] of "GT_UDT_Point";   // UdtArr [en-US]
       BoolArr : Array[0..9] of Bool;   // BoolArr [en-US]
       BoolMatrix : Array[0..1, 0..2] of Bool;   // BoolMatrix [en-US]
+      FlagArr : Array[0..2] of Struct   // FlagArr [en-US]
+         Flag : Bool;   // Flag [en-US]
+      END_STRUCT;
+      FlagWordArr : Array[0..2] of Struct   // FlagWordArr [en-US]
+         Flag : Bool;   // Flag [en-US]
+         Code : Word;   // Code [en-US]
+      END_STRUCT;
+      FlagMatrix : Array[0..1, 0..2] of Struct   // FlagMatrix [en-US]
+         Flag : Bool;   // Flag [en-US]
+         Tag : Byte;   // Tag [en-US]
+      END_STRUCT;
    END_VAR
 
 
@@ -186,4 +229,25 @@ BEGIN
    BoolMatrix[1,0] := FALSE;
    BoolMatrix[1,1] := TRUE;
    BoolMatrix[1,2] := FALSE;
+   FlagArr[0].Flag := TRUE;
+   FlagArr[1].Flag := FALSE;
+   FlagArr[2].Flag := TRUE;
+   FlagWordArr[0].Flag := TRUE;
+   FlagWordArr[0].Code := WORD#16#1111;
+   FlagWordArr[1].Flag := FALSE;
+   FlagWordArr[1].Code := WORD#16#2222;
+   FlagWordArr[2].Flag := TRUE;
+   FlagWordArr[2].Code := WORD#16#3333;
+   FlagMatrix[0,0].Flag := TRUE;
+   FlagMatrix[0,0].Tag := BYTE#16#11;
+   FlagMatrix[0,1].Flag := TRUE;
+   FlagMatrix[0,1].Tag := BYTE#16#12;
+   FlagMatrix[0,2].Flag := FALSE;
+   FlagMatrix[0,2].Tag := BYTE#16#13;
+   FlagMatrix[1,0].Flag := FALSE;
+   FlagMatrix[1,0].Tag := BYTE#16#21;
+   FlagMatrix[1,1].Flag := FALSE;
+   FlagMatrix[1,1].Tag := BYTE#16#22;
+   FlagMatrix[1,2].Flag := FALSE;
+   FlagMatrix[1,2].Tag := BYTE#16#23;
 END_DATA_BLOCK

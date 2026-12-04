@@ -201,6 +201,7 @@ class Block:
     title: str = ""
     notes: list[str] = field(default_factory=list)
     classic: bool = False  # an S7-300 block: classic STL source and literals
+    version: str = "0.1"  # the source's VERSION; raise it when the block's layout or start values change
 
     @property
     def variant(self) -> str:
