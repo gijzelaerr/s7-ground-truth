@@ -205,6 +205,7 @@ uv run check.py --host PLC_ADDRESS --protocol both               # also python-s
 uv run check.py --host PLC_ADDRESS --protocol snap7 --db-number GT_Array_Std=141
 uv run check.py --host PLC_ADDRESS --block GT_String --all       # one category, every row
 uv run check.py --host PLC_ADDRESS --write                       # also write and restore GT_Scratch_*
+uv run check.py --host PLC_ADDRESS --comments --comment-language en-US --comment-language de-DE
 uv run check.py --host PLC_ADDRESS --report result.json          # results as JSON too
 ```
 
@@ -231,6 +232,11 @@ What it checks:
   value written, read back and compared; the original is written back in a
   `finally`, also after an error, and read once more. A restore that fails or
   does not bring the original value back is an `ERROR` row.
+- **Comments (`--comments`, s7commplus).** The comments `get_comments()`
+  reads are compared with `{member} [{language}]` for every declared member
+  of the `GT_` DBs, in each `--comment-language` (default `en-US`, the
+  generator's default). Array elements are checked through their array's
+  comment, so a project that also comments single elements still passes.
 
 Statuses: `PASS`; `FAIL` (wrong value or offset); `WARN` (a scratch DB differs
 from its start value, which a test may have caused, or a DT/DTL stores a
