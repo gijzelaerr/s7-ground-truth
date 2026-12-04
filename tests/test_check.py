@@ -121,8 +121,18 @@ class FakeS7CommPlus:
                 entries.append(entry)
         return entries
 
+    def get_comments(self) -> FakeComments:
+        return FakeComments(check.expected_comments(self.blocks, ["en-US", "de-DE"]))
+
     def disconnect(self) -> None:
         self.disconnected = True
+
+
+class FakeComments(dict[str, dict[str, str]]):
+    """Like s7commplus.Comments: exact names, ``languages(name)`` returns every language."""
+
+    def languages(self, name: str) -> dict[str, str]:
+        return dict(self.get(name, {}))
 
 
 def args_for(tmp_expected: Path | None = None, **overrides: Any) -> argparse.Namespace:
@@ -442,6 +452,36 @@ def test_main_exit_code_and_report(
     assert "Read_only.int1" in capsys.readouterr().out
     rows = json.loads(report.read_text(encoding="utf-8"))
     assert [row["path"] for row in rows if row["status"] == "FAIL"] == ["Read_only.int1"]
+
+
+def test_expected_comments_follow_the_declared_members() -> None:
+    comments = check.expected_comments([BY_NAME["GT_Array_Std"], BY_NAME["Read_only"]], ["en-US", "de-DE"])
+    assert comments["GT_Array_Std.StructArr"] == {"en-US": "StructArr [en-US]", "de-DE": "StructArr [de-DE]"}
+    assert comments["GT_Array_Std.StructArr.Id"]["en-US"] == "Id [en-US]"
+    assert comments["GT_Array_Std.UdtArr.X"]["de-DE"] == "X [de-DE]"
+    assert not any("[" in path or path.startswith("Read_only") for path in comments)
+
+
+def test_comment_check_reports_missing_and_wrong_comments() -> None:
+    expected = check.expected_comments([BY_NAME["GT_Char_Std"]], ["en-US"])
+    fake = FakeComments({path: dict(texts) for path, texts in expected.items()})
+    first, second = list(expected)[:2]
+    del fake[first]
+    fake[second] = {"en-US": "something else"}
+    results = check.comment_check(fake, expected)
+    assert [(r.path, r.detail) for r in results if r.status == check.FAIL] == [
+        (first, "no comment"),
+        (second, "comment differs"),
+    ]
+    assert check.summarize(results)[check.PASS] == len(expected) - 2
+
+
+def test_run_checks_comments_in_the_languages_asked() -> None:
+    fake = FakeS7CommPlus(BLOCKS)
+    args = args_for(comments=True, comment_language=["en-US", "de-DE"], no_offsets=True)
+    results = [r for r in check.run(args, {"s7commplus": lambda _args: fake}) if r.protocol == "s7commplus comments"]
+    assert results and {r.datatype for r in results} == {"en-US", "de-DE"}
+    assert check.summarize(results)[check.PASS] == len(results)
 
 
 def test_db_number_override() -> None:

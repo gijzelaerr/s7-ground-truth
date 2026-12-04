@@ -10,6 +10,7 @@ absolute address over PUT/GET.
     uv run check.py --host PLC_ADDRESS --protocol snap7 --cpu s7-300    # rack 0, slot 2
     uv run check.py --host PLC_ADDRESS --tls --password-env S7_PASSWORD
     uv run check.py --host PLC_ADDRESS --write               # also write and restore the scratch DBs
+    uv run check.py --host PLC_ADDRESS --comments            # also compare the TIA comments (s7commplus)
 
 Read-only by default. ``--write`` touches only DBs whose role is "scratch" in
 expected_values.json, and writes back what it found there afterwards. Use it on
@@ -21,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
@@ -46,6 +48,8 @@ DTL_PARTS = (
 )
 BLOCK_KEYS = ("name", "kind", "optimized", "role", "recommended_number", "requires", "leaves")
 LEAF_KEYS = ("path", "member", "datatype", "value", "raw_hex")
+
+_INDEX = re.compile(r"\[[^\]]*\]")
 
 PASS, FAIL, WARN, ERROR, SKIP = "PASS", "FAIL", "WARN", "ERROR", "SKIP"
 
@@ -200,6 +204,43 @@ def join_dtl(parts: Sequence[bytes]) -> bytes:
             raise ValueError(f"DTL member {name} has {len(raw)} bytes, expected {size}")
         out += raw
     return out
+
+
+def expected_comments(blocks: Sequence[dict[str, Any]], languages: Sequence[str]) -> dict[str, dict[str, str]]:
+    """Member path -> {language: comment} for every declared member that holds a leaf of a ground-truth DB.
+
+    The sources comment each declared member with its own name and the language
+    tag. Array elements carry their array's comment, so the paths have no
+    indices (``GT_Array_Std.StructArr.Id``), the names comments are keyed by.
+    The e2e DBs (``Read_only``, ``Data_block_2``) have no comments.
+    """
+    out: dict[str, dict[str, str]] = {}
+    for block in blocks:
+        if not block["name"].startswith("GT_"):
+            continue
+        for leaf in block["leaves"]:
+            parts = _INDEX.sub("", leaf["path"]).split(".")
+            for depth in range(2, len(parts) + 1):
+                out[".".join(parts[:depth])] = {language: f"{parts[depth - 1]} [{language}]" for language in languages}
+    return out
+
+
+def comment_check(comments: Any, expected: dict[str, dict[str, str]]) -> list[Result]:
+    """Compare s7commplus ``get_comments()`` with :func:`expected_comments`, one row per member and language."""
+    results = []
+    for path, want in expected.items():
+        try:
+            got = dict(comments.languages(path))
+        except KeyError:
+            got = {}
+        for language, text in want.items():
+            result = Result("s7commplus comments", path, language, PASS, text, got.get(language))
+            if result.got is None:
+                result.status, result.detail = FAIL, "no comment"
+            elif result.got != text:
+                result.status, result.detail = FAIL, "comment differs"
+            results.append(result)
+    return results
 
 
 def summarize(results: Sequence[Result]) -> dict[str, int]:
@@ -513,6 +554,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--no-offsets", action="store_true", help="skip comparing browsed offsets (s7commplus)")
     parser.add_argument("--write", action="store_true", help="also write and restore the scratch DBs")
+    parser.add_argument("--comments", action="store_true", help="also compare the TIA comments (s7commplus)")
+    parser.add_argument(
+        "--comment-language",
+        action="append",
+        default=[],
+        metavar="LANG",
+        help="language the comments are expected in (repeatable; default en-US, the generator's default)",
+    )
     parser.add_argument("--all", action="store_true", help="print passing rows too")
     parser.add_argument("--report", type=Path, help="also write the results as JSON to this file")
     return parser
@@ -570,8 +619,20 @@ def run(
                     results += offset_check(browsed, chosen)
             if args.write:
                 results += write_check(backend, chosen)
+            if getattr(args, "comments", False):
+                expected = expected_comments(chosen, args.comment_language or ["en-US"])
+                try:
+                    comments = client.get_comments()
+                except Exception as exc:  # noqa: BLE001 - keep the value results
+                    results.append(
+                        Result("s7commplus comments", "*", "", ERROR, "", detail=f"get_comments failed: {exc}")
+                    )
+                else:
+                    results += comment_check(comments, expected)
         finally:
             client.disconnect()
+    elif getattr(args, "comments", False):
+        print("note: --comments needs s7commplus; comments not checked", file=sys.stderr)
     if args.protocol in ("snap7", "both"):
         names.update(parse_numbers(args.db_number))
         client = connectors["snap7"](args)
