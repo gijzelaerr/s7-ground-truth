@@ -16,7 +16,7 @@ NON_RETAIN
                Code : Word;   // Code [en-US]
             END_STRUCT;
          END_STRUCT;
-         Name : String[8];   // Name [en-US]
+         "Name" : String[8];   // Name [en-US]
       END_STRUCT;
       Point : "GT_UDT_Point";   // Point [en-US]
       Sample : "GT_UDT_Sample";   // Sample [en-US]
@@ -35,7 +35,7 @@ BEGIN
    Outer.Inner.X := 3.25;
    Outer.Inner.Deep.Flag := TRUE;
    Outer.Inner.Deep.Code := WORD#16#C0DE;
-   Outer.Name := 'outer';
+   Outer."Name" := 'outer';
    Point.X := 10.5;
    Sample.Count := 42;
    Sample.Label := 'sample';
@@ -68,7 +68,7 @@ NON_RETAIN
                Code : Word;   // Code [en-US]
             END_STRUCT;
          END_STRUCT;
-         Name : String[8];   // Name [en-US]
+         "Name" : String[8];   // Name [en-US]
       END_STRUCT;
       Point : "GT_UDT_Point";   // Point [en-US]
       Sample : "GT_UDT_Sample";   // Sample [en-US]
@@ -87,7 +87,7 @@ BEGIN
    Outer.Inner.X := 3.25;
    Outer.Inner.Deep.Flag := TRUE;
    Outer.Inner.Deep.Code := WORD#16#C0DE;
-   Outer.Name := 'outer';
+   Outer."Name" := 'outer';
    Point.X := 10.5;
    Sample.Count := 42;
    Sample.Label := 'sample';

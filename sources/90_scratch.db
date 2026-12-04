@@ -8,7 +8,7 @@ NON_RETAIN
    VAR
       Flag0 : Bool;   // Flag0 [en-US]
       Flag1 : Bool;   // Flag1 [en-US]
-      Counter : Int;   // Counter [en-US]
+      "Counter" : Int;   // Counter [en-US]
       Total : DInt;   // Total [en-US]
       Ratio : Real;   // Ratio [en-US]
       Precise : LReal;   // Precise [en-US]
@@ -24,7 +24,7 @@ NON_RETAIN
 BEGIN
    Flag0 := FALSE;
    Flag1 := TRUE;
-   Counter := 0;
+   "Counter" := 0;
    Total := -1;
    Ratio := 0.5;
    Precise := 1.0;
@@ -45,7 +45,7 @@ NON_RETAIN
    VAR
       Flag0 : Bool;   // Flag0 [en-US]
       Flag1 : Bool;   // Flag1 [en-US]
-      Counter : Int;   // Counter [en-US]
+      "Counter" : Int;   // Counter [en-US]
       Total : DInt;   // Total [en-US]
       Ratio : Real;   // Ratio [en-US]
       Precise : LReal;   // Precise [en-US]
@@ -61,7 +61,7 @@ NON_RETAIN
 BEGIN
    Flag0 := FALSE;
    Flag1 := TRUE;
-   Counter := 0;
+   "Counter" := 0;
    Total := -1;
    Ratio := 0.5;
    Precise := 1.0;

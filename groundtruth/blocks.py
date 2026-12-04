@@ -91,7 +91,7 @@ _ELEMENTARY = _seq(
     Member("RealMax", E("REAL"), F("3.402823e+38")),
     Member("RealMinNormal", E("REAL"), F("1.175495e-38")),
     Member("LRealFrac", E("LREAL"), F("123.456789012345")),
-    Member("LRealNeg", E("LREAL"), F("-2.718281828459045")),
+    Member("LRealNeg", E("LREAL"), F("-2.71828182845905")),
     Member("LRealMax", E("LREAL"), F("1.7976931348623157e+308")),
     Member("LRealMinNormal", E("LREAL"), F("2.2250738585072014e-308")),
     Member("ByteZero", E("BYTE"), 0x00),

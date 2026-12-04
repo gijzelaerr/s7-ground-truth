@@ -12,14 +12,7 @@ BEGIN
    Enabled := FALSE;
    Count := 77;
    Label := 'typed DB';
-   Stamp.YEAR := 2026;
-   Stamp.MONTH := 11;
-   Stamp.DAY := 30;
-   Stamp.WEEKDAY := 2;
-   Stamp.HOUR := 12;
-   Stamp.MINUTE := 34;
-   Stamp.SECOND := 56;
-   Stamp.NANOSECOND := 123456789;
+   Stamp := DTL#2026-11-30-12:34:56.123456789;
 END_DATA_BLOCK
 
 
@@ -35,12 +28,5 @@ BEGIN
    Enabled := FALSE;
    Count := 77;
    Label := 'typed DB';
-   Stamp.YEAR := 2026;
-   Stamp.MONTH := 11;
-   Stamp.DAY := 30;
-   Stamp.WEEKDAY := 2;
-   Stamp.HOUR := 12;
-   Stamp.MINUTE := 34;
-   Stamp.SECOND := 56;
-   Stamp.NANOSECOND := 123456789;
+   Stamp := DTL#2026-11-30-12:34:56.123456789;
 END_DATA_BLOCK
