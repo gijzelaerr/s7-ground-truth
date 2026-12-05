@@ -210,6 +210,14 @@ _ARRAYS = _seq(
     Member("UdtArr", Arr(((1, 2),), UdtRef("GT_UDT_Point")), [{"X": F("1.0"), "Y": F("-2.0")}, {}]),
     Member("BoolArr", Arr(((0, 9),), E("BOOL")), [True, False, False, True, True, False, True, False, False, True]),
     Member("BoolMatrix", Arr(((0, 1), (0, 2)), E("BOOL")), [[True, False, True], [False, True, False]]),
+    Member(
+        "UdtMatrix",
+        Arr(((0, 1), (0, 2)), UdtRef("GT_UDT_Point")),
+        [
+            [{"X": F("11.0")}, {"X": F("12.0")}, {"X": F("13.0")}],
+            [{"X": F("21.0")}, {"X": F("22.0")}, {"X": F("23.0")}],
+        ],
+    ),
 )
 
 _STRUCTS = _seq(
@@ -336,10 +344,15 @@ def _pair(
     role: str = "read-only",
     kind: str = "global DB",
     type_name: str | None = None,
+    version: str = "0.1",
 ) -> list[Block]:
     return [
-        Block(f"{family}_Opt", family, members, True, numbers[0], source, role, kind, type_name, title),
-        Block(f"{family}_Std", family, members, False, numbers[1], source, role, kind, type_name, title),
+        Block(
+            f"{family}_Opt", family, members, True, numbers[0], source, role, kind, type_name, title, version=version
+        ),
+        Block(
+            f"{family}_Std", family, members, False, numbers[1], source, role, kind, type_name, title, version=version
+        ),
     ]
 
 
@@ -426,6 +439,7 @@ BLOCKS: list[Block] = [
         (40, 41),
         "40_arrays.db",
         "1-D, 2-D and 3-D arrays, non-zero and negative lower bounds, arrays of BOOL, STRING, structs and UDTs.",
+        version="0.2",
     ),
     *_pair("GT_Struct", _STRUCTS, (50, 51), "50_structs.db", "Nested structs and UDTs; UDT defaults as start values."),
     *_pair(

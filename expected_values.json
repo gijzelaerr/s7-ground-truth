@@ -4024,6 +4024,168 @@
      "value": false,
      "raw_hex": "00",
      "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[0,0].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "11.0",
+     "value": 11.0,
+     "raw_hex": "41300000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[0,0].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[0,0].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[0,1].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "12.0",
+     "value": 12.0,
+     "raw_hex": "41400000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[0,1].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[0,1].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[0,2].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "13.0",
+     "value": 13.0,
+     "raw_hex": "41500000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[0,2].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[0,2].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[1,0].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "21.0",
+     "value": 21.0,
+     "raw_hex": "41a80000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[1,0].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[1,0].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[1,1].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "22.0",
+     "value": 22.0,
+     "raw_hex": "41b00000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[1,1].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[1,1].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[1,2].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "23.0",
+     "value": 23.0,
+     "raw_hex": "41b80000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[1,2].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_Opt.UdtMatrix[1,2].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
     }
    ]
   },
@@ -4041,7 +4203,7 @@
    ],
    "source": "sources/40_arrays.db",
    "title": "1-D, 2-D and 3-D arrays, non-zero and negative lower bounds, arrays of BOOL, STRING, structs and UDTs.",
-   "size": 178,
+   "size": 238,
    "leaves": [
     {
      "path": "GT_Array_Std.IntArr[0]",
@@ -4881,6 +5043,222 @@
      "start_value_from": "DB",
      "byte_offset": 177,
      "bit": 2,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[0,0].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "11.0",
+     "value": 11.0,
+     "raw_hex": "41300000",
+     "start_value_from": "DB",
+     "byte_offset": 178,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[0,0].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 182,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[0,0].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 186,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[0,1].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "12.0",
+     "value": 12.0,
+     "raw_hex": "41400000",
+     "start_value_from": "DB",
+     "byte_offset": 188,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[0,1].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 192,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[0,1].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 196,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[0,2].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "13.0",
+     "value": 13.0,
+     "raw_hex": "41500000",
+     "start_value_from": "DB",
+     "byte_offset": 198,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[0,2].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 202,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[0,2].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 206,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[1,0].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "21.0",
+     "value": 21.0,
+     "raw_hex": "41a80000",
+     "start_value_from": "DB",
+     "byte_offset": 208,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[1,0].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 212,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[1,0].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 216,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[1,1].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "22.0",
+     "value": 22.0,
+     "raw_hex": "41b00000",
+     "start_value_from": "DB",
+     "byte_offset": 218,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[1,1].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 222,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[1,1].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 226,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[1,2].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "23.0",
+     "value": 23.0,
+     "raw_hex": "41b80000",
+     "start_value_from": "DB",
+     "byte_offset": 228,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[1,2].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 232,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_Std.UdtMatrix[1,2].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 236,
+     "bit": 0,
      "size": 1
     }
    ]
@@ -7315,6 +7693,168 @@
      "value": false,
      "raw_hex": "00",
      "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[0,0].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "11.0",
+     "value": 11.0,
+     "raw_hex": "41300000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[0,0].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[0,0].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[0,1].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "12.0",
+     "value": 12.0,
+     "raw_hex": "41400000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[0,1].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[0,1].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[0,2].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "13.0",
+     "value": 13.0,
+     "raw_hex": "41500000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[0,2].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[0,2].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[1,0].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "21.0",
+     "value": 21.0,
+     "raw_hex": "41a80000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[1,0].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[1,0].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[1,1].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "22.0",
+     "value": 22.0,
+     "raw_hex": "41b00000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[1,1].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[1,1].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[1,2].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "23.0",
+     "value": 23.0,
+     "raw_hex": "41b80000",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[1,2].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default"
+    },
+    {
+     "path": "GT_Array_V40_Opt.UdtMatrix[1,2].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default"
     }
    ]
   },
@@ -7331,7 +7871,7 @@
    ],
    "source": "sources/s7-1200-v4.0/40_arrays.db",
    "title": "1-D, 2-D and 3-D arrays, non-zero and negative lower bounds, arrays of BOOL, STRING, structs and UDTs. FW V4.0 variant: without WCHAR and WSTRING, which the S7-1200 has from FW V4.1.",
-   "size": 154,
+   "size": 214,
    "leaves": [
     {
      "path": "GT_Array_V40_Std.IntArr[0]",
@@ -8147,6 +8687,222 @@
      "start_value_from": "DB",
      "byte_offset": 153,
      "bit": 2,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[0,0].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "11.0",
+     "value": 11.0,
+     "raw_hex": "41300000",
+     "start_value_from": "DB",
+     "byte_offset": 154,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[0,0].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 158,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[0,0].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 162,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[0,1].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "12.0",
+     "value": 12.0,
+     "raw_hex": "41400000",
+     "start_value_from": "DB",
+     "byte_offset": 164,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[0,1].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 168,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[0,1].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 172,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[0,2].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "13.0",
+     "value": 13.0,
+     "raw_hex": "41500000",
+     "start_value_from": "DB",
+     "byte_offset": 174,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[0,2].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 178,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[0,2].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 182,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[1,0].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "21.0",
+     "value": 21.0,
+     "raw_hex": "41a80000",
+     "start_value_from": "DB",
+     "byte_offset": 184,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[1,0].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 188,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[1,0].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 192,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[1,1].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "22.0",
+     "value": 22.0,
+     "raw_hex": "41b00000",
+     "start_value_from": "DB",
+     "byte_offset": 194,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[1,1].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 198,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[1,1].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 202,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[1,2].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "23.0",
+     "value": 23.0,
+     "raw_hex": "41b80000",
+     "start_value_from": "DB",
+     "byte_offset": 204,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[1,2].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 208,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_V40_Std.UdtMatrix[1,2].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 212,
+     "bit": 0,
      "size": 1
     }
    ]
@@ -9880,7 +10636,7 @@
    ],
    "source": "sources/s7-300/40_arrays.db",
    "title": "1-D, 2-D and 3-D arrays, non-zero and negative lower bounds, arrays of BOOL, STRING, structs and UDTs. S7-300 variant: standard access and the classic STEP 7 types only.",
-   "size": 146,
+   "size": 206,
    "leaves": [
     {
      "path": "GT_Array_300_Std.IntArr[0]",
@@ -10600,6 +11356,222 @@
      "start_value_from": "DB",
      "byte_offset": 145,
      "bit": 2,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[0,0].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "11.0",
+     "value": 11.0,
+     "raw_hex": "41300000",
+     "start_value_from": "DB",
+     "byte_offset": 146,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[0,0].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 150,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[0,0].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 154,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[0,1].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "12.0",
+     "value": 12.0,
+     "raw_hex": "41400000",
+     "start_value_from": "DB",
+     "byte_offset": 156,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[0,1].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 160,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[0,1].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 164,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[0,2].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "13.0",
+     "value": 13.0,
+     "raw_hex": "41500000",
+     "start_value_from": "DB",
+     "byte_offset": 166,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[0,2].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 170,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[0,2].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 174,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[1,0].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "21.0",
+     "value": 21.0,
+     "raw_hex": "41a80000",
+     "start_value_from": "DB",
+     "byte_offset": 176,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[1,0].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 180,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[1,0].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 184,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[1,1].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "22.0",
+     "value": 22.0,
+     "raw_hex": "41b00000",
+     "start_value_from": "DB",
+     "byte_offset": 186,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[1,1].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 190,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[1,1].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 194,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[1,2].X",
+     "member": "X",
+     "datatype": "REAL",
+     "literal": "23.0",
+     "value": 23.0,
+     "raw_hex": "41b80000",
+     "start_value_from": "DB",
+     "byte_offset": 196,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[1,2].Y",
+     "member": "Y",
+     "datatype": "REAL",
+     "literal": "2.5",
+     "value": 2.5,
+     "raw_hex": "40200000",
+     "start_value_from": "UDT default",
+     "byte_offset": 200,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_Array_300_Std.UdtMatrix[1,2].Valid",
+     "member": "Valid",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "UDT default",
+     "byte_offset": 204,
+     "bit": 0,
      "size": 1
     }
    ]

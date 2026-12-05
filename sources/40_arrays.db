@@ -3,7 +3,7 @@
 // GT_Array_Opt: 1-D, 2-D and 3-D arrays, non-zero and negative lower bounds, arrays of BOOL, STRING, structs and UDTs.
 DATA_BLOCK "GT_Array_Opt"
 { S7_Optimized_Access := 'TRUE' }
-VERSION : 0.1
+VERSION : 0.2
 NON_RETAIN
    VAR
       IntArr : Array[0..4] of Int;   // IntArr [en-US]
@@ -24,6 +24,7 @@ NON_RETAIN
       UdtArr : Array[1..2] of "GT_UDT_Point";   // UdtArr [en-US]
       BoolArr : Array[0..9] of Bool;   // BoolArr [en-US]
       BoolMatrix : Array[0..1, 0..2] of Bool;   // BoolMatrix [en-US]
+      UdtMatrix : Array[0..1, 0..2] of "GT_UDT_Point";   // UdtMatrix [en-US]
    END_VAR
 
 
@@ -94,13 +95,19 @@ BEGIN
    BoolMatrix[1,0] := FALSE;
    BoolMatrix[1,1] := TRUE;
    BoolMatrix[1,2] := FALSE;
+   UdtMatrix[0,0].X := 11.0;
+   UdtMatrix[0,1].X := 12.0;
+   UdtMatrix[0,2].X := 13.0;
+   UdtMatrix[1,0].X := 21.0;
+   UdtMatrix[1,1].X := 22.0;
+   UdtMatrix[1,2].X := 23.0;
 END_DATA_BLOCK
 
 
 // GT_Array_Std: 1-D, 2-D and 3-D arrays, non-zero and negative lower bounds, arrays of BOOL, STRING, structs and UDTs.
 DATA_BLOCK "GT_Array_Std"
 { S7_Optimized_Access := 'FALSE' }
-VERSION : 0.1
+VERSION : 0.2
 NON_RETAIN
    VAR
       IntArr : Array[0..4] of Int;   // IntArr [en-US]
@@ -121,6 +128,7 @@ NON_RETAIN
       UdtArr : Array[1..2] of "GT_UDT_Point";   // UdtArr [en-US]
       BoolArr : Array[0..9] of Bool;   // BoolArr [en-US]
       BoolMatrix : Array[0..1, 0..2] of Bool;   // BoolMatrix [en-US]
+      UdtMatrix : Array[0..1, 0..2] of "GT_UDT_Point";   // UdtMatrix [en-US]
    END_VAR
 
 
@@ -191,4 +199,10 @@ BEGIN
    BoolMatrix[1,0] := FALSE;
    BoolMatrix[1,1] := TRUE;
    BoolMatrix[1,2] := FALSE;
+   UdtMatrix[0,0].X := 11.0;
+   UdtMatrix[0,1].X := 12.0;
+   UdtMatrix[0,2].X := 13.0;
+   UdtMatrix[1,0].X := 21.0;
+   UdtMatrix[1,1].X := 22.0;
+   UdtMatrix[1,2].X := 23.0;
 END_DATA_BLOCK

@@ -116,7 +116,7 @@ def db_source(block: Block, leaves: list[Leaf], language: str) -> list[str]:
         return [
             f"// {block.name}: {block.title}",
             f'DATA_BLOCK "{block.name}"',
-            "VERSION : 0.1",
+            f"VERSION : {block.version}",
             f"{INDENT}STRUCT",
             *declare(block.members, 2, language, with_defaults=False, classic=True),
             f"{INDENT}END_STRUCT;",
@@ -132,7 +132,7 @@ def db_source(block: Block, leaves: list[Leaf], language: str) -> list[str]:
         f"// {block.name}: {block.title}",
         f'DATA_BLOCK "{block.name}"',
         f"{{ S7_Optimized_Access := '{optimized}' }}",
-        "VERSION : 0.1",
+        f"VERSION : {block.version}",
         "NON_RETAIN",
     ]
     if block.kind == "global DB":
@@ -313,6 +313,7 @@ def _all_blocks() -> list[tuple[Block, list[str], list[str]]]:
                 block.type_name,
                 f"{block.title} {spec['note']}",
                 classic=target == "S7-300",
+                version=block.version,
             )
             out.append((variant, [target], [f"// {spec['header']}"]))
     return out
