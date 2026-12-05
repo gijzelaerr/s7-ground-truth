@@ -92,21 +92,55 @@ def test_dtl_start_values_are_one_literal() -> None:
 def test_requirements_follow_the_types() -> None:
     _, expected = generate.build("en-US")
     by_family = {block["name"]: block["requires"] for block in expected["blocks"]}
-    assert by_family["GT_Elementary_Std"] == ["S7-1200 V4.0", "S7-1200", "S7-1500"]
-    assert by_family["GT_String_Std"] == ["S7-1200", "S7-1500"]
-    assert by_family["GT_Elementary1500_Std"] == ["S7-1500"]
-    assert by_family["GT_Time1500_Opt"] == ["S7-1500"]
-    assert by_family["GT_FB_Alarm_DB"] == ["S7-1500"]
+    assert by_family["GT_Elementary_Std"] == ["S7-1200 V4.0", "S7-1200", "S7-1500 V1.8", "S7-1500"]
+    assert by_family["GT_String_Std"] == ["S7-1200", "S7-1500 V1.8", "S7-1500"]
+    assert by_family["GT_Elementary1500_Std"] == ["S7-1500 V1.8", "S7-1500"]
+    assert by_family["GT_Time1500_Opt"] == ["S7-1500 V1.8", "S7-1500"]
+    assert by_family["GT_FB_Alarm_DB"] == ["S7-1500 V1.8", "S7-1500"]
+    assert by_family["GT_SysTypes_Std"] == ["S7-1500"]
+    assert by_family["GT_SysTypes_V18_Std"] == ["S7-1500 V1.8"]
+    assert by_family["GT_SysTypeArrays_V18_Opt"] == ["S7-1500 V1.8"]
     assert by_family["GT_String_V40_Opt"] == ["S7-1200 V4.0"]
     assert by_family["GT_Time1500_300_Std"] == ["S7-300"]
     assert by_family["Read_only_300"] == ["S7-300"]
 
 
-@pytest.mark.parametrize("target", ["S7-300", "S7-1200 V4.0", "S7-1200", "S7-1500"])
+@pytest.mark.parametrize("target", model.TARGETS)
 def test_every_target_has_one_block_per_number(target: str) -> None:
     _, expected = generate.build("en-US")
     numbers = [b["recommended_number"] for b in expected["blocks"] if target in b["requires"]]
     assert len(numbers) == len(set(numbers))
+
+
+def test_s7_300_takes_the_first_number_of_each_pair() -> None:
+    """The S7-300 holds only _Std blocks; the first S7-300 import numbered them 10, 20, ..., not 11, 21, ..."""
+    _, expected = generate.build("en-US")
+    numbers = {b["name"]: b["recommended_number"] for b in expected["blocks"] if b["requires"] == ["S7-300"]}
+    assert numbers == {
+        "Read_only_300": 1,
+        "Data_block_2_300": 2,
+        "GT_Elementary_300_Std": 10,
+        "GT_String_300_Std": 20,
+        "GT_Char_300_Std": 22,
+        "GT_Unicode_300_Std": 24,
+        "GT_Time_300_Std": 30,
+        "GT_Time1500_300_Std": 32,
+        "GT_Array_300_Std": 40,
+        "GT_Struct_300_Std": 50,
+        "GT_Scratch_300_Std": 90,
+    }
+
+
+def test_other_variants_keep_their_blocks_number() -> None:
+    _, expected = generate.build("en-US")
+    by_name = {b["name"]: b["recommended_number"] for b in expected["blocks"]}
+    for variant, original in [
+        ("GT_String_V40_Std", "GT_String_Std"),
+        ("GT_Scratch_V40_Opt", "GT_Scratch_Opt"),
+        ("GT_SysTypes_V18_Std", "GT_SysTypes_Std"),
+        ("GT_SysTypeArrays_V18_Opt", "GT_SysTypeArrays_Opt"),
+    ]:
+        assert by_name[variant] == by_name[original], variant
 
 
 def test_variants_hold_only_the_types_of_their_cpu() -> None:
@@ -118,6 +152,8 @@ def test_variants_hold_only_the_types_of_their_cpu() -> None:
             assert datatypes <= model.CLASSIC_TYPES, block["name"]
         if "S7-1200 V4.0" in block["requires"]:
             assert not datatypes & {"WCHAR", "WSTRING"}, block["name"]
+        if "S7-1500 V1.8" in block["requires"]:
+            assert not datatypes & model.UNSUPPORTED["S7-1500 V1.8"], block["name"]
 
 
 def test_variants_keep_their_start_values() -> None:
@@ -127,6 +163,8 @@ def test_variants_keep_their_start_values() -> None:
         ("GT_Array_V40_Std", "GT_Array_Std"),
         ("GT_Struct_300_Std", "GT_Struct_Std"),
         ("GT_Time1500_300_Std", "GT_Time1500_Std"),
+        ("GT_SysTypes_V18_Std", "GT_SysTypes_Std"),
+        ("GT_SysTypeArrays_V18_Opt", "GT_SysTypeArrays_Opt"),
     ]:
         values = {leaf["path"].split(".", 1)[1]: leaf["value"] for leaf in by_name[original]["leaves"]}
         for leaf in by_name[variant]["leaves"]:
