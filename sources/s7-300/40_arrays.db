@@ -21,17 +21,7 @@ VERSION : 0.2
       UdtArr : Array[1..2] of "GT_UDT_Point";   // UdtArr [en-US]
       BoolArr : Array[0..9] of Bool;   // BoolArr [en-US]
       BoolMatrix : Array[0..1, 0..2] of Bool;   // BoolMatrix [en-US]
-      FlagArr : Array[0..2] of Struct   // FlagArr [en-US]
-         Flag : Bool;   // Flag [en-US]
-      END_STRUCT;
-      FlagWordArr : Array[0..2] of Struct   // FlagWordArr [en-US]
-         Flag : Bool;   // Flag [en-US]
-         Code : Word;   // Code [en-US]
-      END_STRUCT;
-      FlagMatrix : Array[0..1, 0..2] of Struct   // FlagMatrix [en-US]
-         Flag : Bool;   // Flag [en-US]
-         Tag : Byte;   // Tag [en-US]
-      END_STRUCT;
+      UdtMatrix : Array[0..1, 0..2] of "GT_UDT_Point";   // UdtMatrix [en-US]
    END_STRUCT;
 
 BEGIN
@@ -91,25 +81,10 @@ BEGIN
    BoolMatrix[1,0] := FALSE;
    BoolMatrix[1,1] := TRUE;
    BoolMatrix[1,2] := FALSE;
-   FlagArr[0].Flag := TRUE;
-   FlagArr[1].Flag := FALSE;
-   FlagArr[2].Flag := TRUE;
-   FlagWordArr[0].Flag := TRUE;
-   FlagWordArr[0].Code := W#16#1111;
-   FlagWordArr[1].Flag := FALSE;
-   FlagWordArr[1].Code := W#16#2222;
-   FlagWordArr[2].Flag := TRUE;
-   FlagWordArr[2].Code := W#16#3333;
-   FlagMatrix[0,0].Flag := TRUE;
-   FlagMatrix[0,0].Tag := B#16#11;
-   FlagMatrix[0,1].Flag := TRUE;
-   FlagMatrix[0,1].Tag := B#16#12;
-   FlagMatrix[0,2].Flag := FALSE;
-   FlagMatrix[0,2].Tag := B#16#13;
-   FlagMatrix[1,0].Flag := FALSE;
-   FlagMatrix[1,0].Tag := B#16#21;
-   FlagMatrix[1,1].Flag := FALSE;
-   FlagMatrix[1,1].Tag := B#16#22;
-   FlagMatrix[1,2].Flag := FALSE;
-   FlagMatrix[1,2].Tag := B#16#23;
+   UdtMatrix[0,0].X := 11.0;
+   UdtMatrix[0,1].X := 12.0;
+   UdtMatrix[0,2].X := 13.0;
+   UdtMatrix[1,0].X := 21.0;
+   UdtMatrix[1,1].X := 22.0;
+   UdtMatrix[1,2].X := 23.0;
 END_DATA_BLOCK

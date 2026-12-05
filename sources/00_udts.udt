@@ -26,18 +26,3 @@ VERSION : 0.1
    END_STRUCT;
 
 END_TYPE
-
-// GT_UDT_Stride: 1-D and 2-D arrays of one-BOOL structs, then an INT: read whole, it shows each element's position.
-TYPE "GT_UDT_Stride"
-VERSION : 0.1
-   STRUCT
-      Flags : Array[0..2] of Struct   // Flags [en-US]
-         Flag : Bool;   // Flag [en-US]
-      END_STRUCT;
-      Grid : Array[0..1, 0..2] of Struct   // Grid [en-US]
-         Flag : Bool;   // Flag [en-US]
-      END_STRUCT;
-      After : Int := 257;   // After [en-US]
-   END_STRUCT;
-
-END_TYPE

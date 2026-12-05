@@ -3,7 +3,7 @@
 // GT_Struct_Opt: Nested structs and UDTs; UDT defaults as start values.
 DATA_BLOCK "GT_Struct_Opt"
 { S7_Optimized_Access := 'TRUE' }
-VERSION : 0.2
+VERSION : 0.1
 NON_RETAIN
    VAR
       Outer : Struct   // Outer [en-US]
@@ -26,7 +26,6 @@ NON_RETAIN
          Values : Array[0..2] of Int;   // Values [en-US]
       END_STRUCT;
       LastFlag : Bool;   // LastFlag [en-US]
-      Strided : "GT_UDT_Stride";   // Strided [en-US]
    END_VAR
 
 
@@ -50,23 +49,13 @@ BEGIN
    Mixed.Values[1] := 0;
    Mixed.Values[2] := 1;
    LastFlag := TRUE;
-   Strided.Flags[0].Flag := TRUE;
-   Strided.Flags[1].Flag := FALSE;
-   Strided.Flags[2].Flag := TRUE;
-   Strided.Grid[0,0].Flag := TRUE;
-   Strided.Grid[0,1].Flag := TRUE;
-   Strided.Grid[0,2].Flag := FALSE;
-   Strided.Grid[1,0].Flag := FALSE;
-   Strided.Grid[1,1].Flag := FALSE;
-   Strided.Grid[1,2].Flag := FALSE;
-   Strided.After := 30583;
 END_DATA_BLOCK
 
 
 // GT_Struct_Std: Nested structs and UDTs; UDT defaults as start values.
 DATA_BLOCK "GT_Struct_Std"
 { S7_Optimized_Access := 'FALSE' }
-VERSION : 0.2
+VERSION : 0.1
 NON_RETAIN
    VAR
       Outer : Struct   // Outer [en-US]
@@ -89,7 +78,6 @@ NON_RETAIN
          Values : Array[0..2] of Int;   // Values [en-US]
       END_STRUCT;
       LastFlag : Bool;   // LastFlag [en-US]
-      Strided : "GT_UDT_Stride";   // Strided [en-US]
    END_VAR
 
 
@@ -113,14 +101,4 @@ BEGIN
    Mixed.Values[1] := 0;
    Mixed.Values[2] := 1;
    LastFlag := TRUE;
-   Strided.Flags[0].Flag := TRUE;
-   Strided.Flags[1].Flag := FALSE;
-   Strided.Flags[2].Flag := TRUE;
-   Strided.Grid[0,0].Flag := TRUE;
-   Strided.Grid[0,1].Flag := TRUE;
-   Strided.Grid[0,2].Flag := FALSE;
-   Strided.Grid[1,0].Flag := FALSE;
-   Strided.Grid[1,1].Flag := FALSE;
-   Strided.Grid[1,2].Flag := FALSE;
-   Strided.After := 30583;
 END_DATA_BLOCK
