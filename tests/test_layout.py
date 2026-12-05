@@ -196,6 +196,32 @@ def test_s7_1200_v40_scratch_closes_the_gap_of_the_wstring() -> None:
     assert size == 54
 
 
+def test_s7_1500_v18_systypes_close_the_gaps_of_the_opc_ua_types() -> None:
+    # GT_SysTypes_Std without vUaMask (byte 5), aUaMask and vUaLen (bytes 42-49): vObAny stays at 6
+    # (WORD alignment), and the block ends after aObAny.
+    offsets, size = _variant_offsets("GT_SysTypes_V18_Std")
+    assert offsets == {
+        "b0": (0, 0),
+        "vHwIo": (2, None),
+        "c0": (4, None),
+        "vObAny": (6, None),
+        "vConnRId": (8, None),
+        "c1": (12, None),
+        "vEventAny": (14, None),
+        "vDbAny": (18, None),
+        "c2": (20, None),
+        "aHwIo[0]": (22, None),
+        "aHwIo[1]": (24, None),
+        "aHwIo[2]": (26, None),
+        "c3": (28, None),
+        "aConnRId[0]": (30, None),
+        "aConnRId[1]": (34, None),
+        "aObAny[0]": (38, None),
+        "aObAny[1]": (40, None),
+    }
+    assert size == 42
+
+
 def test_s7_300_scratch_has_neither_lreal_nor_wstring() -> None:
     offsets, size = _variant_offsets("GT_Scratch_300_Std")
     assert offsets == {

@@ -92,17 +92,20 @@ def test_dtl_start_values_are_one_literal() -> None:
 def test_requirements_follow_the_types() -> None:
     _, expected = generate.build("en-US")
     by_family = {block["name"]: block["requires"] for block in expected["blocks"]}
-    assert by_family["GT_Elementary_Std"] == ["S7-1200 V4.0", "S7-1200", "S7-1500"]
-    assert by_family["GT_String_Std"] == ["S7-1200", "S7-1500"]
-    assert by_family["GT_Elementary1500_Std"] == ["S7-1500"]
-    assert by_family["GT_Time1500_Opt"] == ["S7-1500"]
-    assert by_family["GT_FB_Alarm_DB"] == ["S7-1500"]
+    assert by_family["GT_Elementary_Std"] == ["S7-1200 V4.0", "S7-1200", "S7-1500 V1.8", "S7-1500"]
+    assert by_family["GT_String_Std"] == ["S7-1200", "S7-1500 V1.8", "S7-1500"]
+    assert by_family["GT_Elementary1500_Std"] == ["S7-1500 V1.8", "S7-1500"]
+    assert by_family["GT_Time1500_Opt"] == ["S7-1500 V1.8", "S7-1500"]
+    assert by_family["GT_FB_Alarm_DB"] == ["S7-1500 V1.8", "S7-1500"]
+    assert by_family["GT_SysTypes_Std"] == ["S7-1500"]
+    assert by_family["GT_SysTypes_V18_Std"] == ["S7-1500 V1.8"]
+    assert by_family["GT_SysTypeArrays_V18_Opt"] == ["S7-1500 V1.8"]
     assert by_family["GT_String_V40_Opt"] == ["S7-1200 V4.0"]
     assert by_family["GT_Time1500_300_Std"] == ["S7-300"]
     assert by_family["Read_only_300"] == ["S7-300"]
 
 
-@pytest.mark.parametrize("target", ["S7-300", "S7-1200 V4.0", "S7-1200", "S7-1500"])
+@pytest.mark.parametrize("target", model.TARGETS)
 def test_every_target_has_one_block_per_number(target: str) -> None:
     _, expected = generate.build("en-US")
     numbers = [b["recommended_number"] for b in expected["blocks"] if target in b["requires"]]
@@ -118,6 +121,8 @@ def test_variants_hold_only_the_types_of_their_cpu() -> None:
             assert datatypes <= model.CLASSIC_TYPES, block["name"]
         if "S7-1200 V4.0" in block["requires"]:
             assert not datatypes & {"WCHAR", "WSTRING"}, block["name"]
+        if "S7-1500 V1.8" in block["requires"]:
+            assert not datatypes & model.UNSUPPORTED["S7-1500 V1.8"], block["name"]
 
 
 def test_variants_keep_their_start_values() -> None:
@@ -127,6 +132,8 @@ def test_variants_keep_their_start_values() -> None:
         ("GT_Array_V40_Std", "GT_Array_Std"),
         ("GT_Struct_300_Std", "GT_Struct_Std"),
         ("GT_Time1500_300_Std", "GT_Time1500_Std"),
+        ("GT_SysTypes_V18_Std", "GT_SysTypes_Std"),
+        ("GT_SysTypeArrays_V18_Opt", "GT_SysTypeArrays_Opt"),
     ]:
         values = {leaf["path"].split(".", 1)[1]: leaf["value"] for leaf in by_name[original]["leaves"]}
         for leaf in by_name[variant]["leaves"]:

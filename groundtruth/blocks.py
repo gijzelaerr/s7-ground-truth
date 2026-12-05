@@ -468,7 +468,7 @@ OTHER_BLOCKS = [
         "optimized": True,
         "recommended_number": 61,
         "source": "70_program_alarm_s7-1500.scl",
-        "requires": ["S7-1500"],
+        "requires": ["S7-1500 V1.8", "S7-1500"],
         "role": "alarm",
         "title": "Instance DB of GT_FB_Alarm, which holds the Program_Alarm multi-instance. Nothing to compare.",
     },
@@ -483,7 +483,7 @@ ALARM = {
         "en-US": "GT test alarm, value @1%d@ [en-US]",
         "de-DE": "GT Testalarm, Wert @1%d@ [de-DE]",
     },
-    "requires": ["S7-1500"],
+    "requires": ["S7-1500 V1.8", "S7-1500"],
 }
 
 # Variants for CPUs that lack types these blocks use. generate.py derives each one from a block above by
@@ -512,5 +512,16 @@ VARIANTS: dict[str, dict] = {
         "files": {"31_time_s7-1500.db": "31_s5time_dt.db"},
         "note": "S7-300 variant: standard access and the classic STEP 7 types only.",
         "header": "S7-300 (classic STL source): import the files of sources/s7-300/ only, 00_udts.udt first.",
+    },
+    "S7-1500 V1.8": {
+        "suffix": "V18",
+        "folder": "s7-1500-v1.8",
+        "from": "S7-1500",
+        "also": set(),
+        "own_sources": False,
+        "files": {},
+        "note": "FW V1.8 variant: without OPC_UA_LocalizedTextEncodingMask and OPC_UA_ByteStringActualLength, "
+        "which a test S7-1500 on FW V1.8 lacks.",
+        "header": "S7-1500 FW V1.8: import instead of the file of the same name in sources/.",
     },
 }

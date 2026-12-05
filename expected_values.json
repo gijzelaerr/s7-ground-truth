@@ -20,6 +20,7 @@
    "de-DE": "GT Testalarm, Wert @1%d@ [de-DE]"
   },
   "requires": [
+   "S7-1500 V1.8",
    "S7-1500"
   ]
  },
@@ -39,6 +40,7 @@
    "requires": [
     "S7-1200 V4.0",
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/01_e2e_dbs.db",
@@ -322,6 +324,7 @@
    "requires": [
     "S7-1200 V4.0",
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/01_e2e_dbs.db",
@@ -605,6 +608,7 @@
    "requires": [
     "S7-1200 V4.0",
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/10_elementary.db",
@@ -938,6 +942,7 @@
    "requires": [
     "S7-1200 V4.0",
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/10_elementary.db",
@@ -1375,6 +1380,7 @@
    "role": "read-only",
    "recommended_number": 12,
    "requires": [
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/11_elementary_s7-1500.db",
@@ -1472,6 +1478,7 @@
    "role": "read-only",
    "recommended_number": 13,
    "requires": [
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/11_elementary_s7-1500.db",
@@ -2039,6 +2046,7 @@
    "recommended_number": 20,
    "requires": [
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/20_strings.db",
@@ -2173,6 +2181,7 @@
    "recommended_number": 21,
    "requires": [
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/20_strings.db",
@@ -2347,6 +2356,7 @@
    "recommended_number": 22,
    "requires": [
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/21_chars.db",
@@ -2436,6 +2446,7 @@
    "recommended_number": 23,
    "requires": [
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/21_chars.db",
@@ -2550,6 +2561,7 @@
    "recommended_number": 24,
    "requires": [
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/22_unicode.db",
@@ -2630,6 +2642,7 @@
    "recommended_number": 25,
    "requires": [
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/22_unicode.db",
@@ -2733,6 +2746,7 @@
    "requires": [
     "S7-1200 V4.0",
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/30_time.db",
@@ -2868,6 +2882,7 @@
    "requires": [
     "S7-1200 V4.0",
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/30_time.db",
@@ -3041,6 +3056,7 @@
    "role": "read-only",
    "recommended_number": 32,
    "requires": [
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/31_time_s7-1500.db",
@@ -3192,6 +3208,7 @@
    "role": "read-only",
    "recommended_number": 33,
    "requires": [
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/31_time_s7-1500.db",
@@ -3390,6 +3407,7 @@
    "recommended_number": 40,
    "requires": [
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/40_arrays.db",
@@ -4037,6 +4055,7 @@
    "recommended_number": 41,
    "requires": [
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/40_arrays.db",
@@ -4896,6 +4915,7 @@
    "requires": [
     "S7-1200 V4.0",
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/50_structs.db",
@@ -5166,6 +5186,7 @@
    "requires": [
     "S7-1200 V4.0",
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/50_structs.db",
@@ -5521,6 +5542,7 @@
    "requires": [
     "S7-1200 V4.0",
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/51_udt_db.db",
@@ -5639,6 +5661,7 @@
    "requires": [
     "S7-1200 V4.0",
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/51_udt_db.db",
@@ -5791,6 +5814,7 @@
    "requires": [
     "S7-1200 V4.0",
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/60_fb_counter.scl",
@@ -5890,6 +5914,7 @@
    "recommended_number": 90,
    "requires": [
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/90_scratch.db",
@@ -6059,6 +6084,7 @@
    "recommended_number": 91,
    "requires": [
     "S7-1200",
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "source": "sources/90_scratch.db",
@@ -10999,6 +11025,342 @@
    ]
   },
   {
+   "name": "GT_SysTypeArrays_V18_Opt",
+   "family": "GT_SysTypeArrays_V18",
+   "kind": "global DB",
+   "variant": "optimized",
+   "optimized": true,
+   "role": "read-only",
+   "recommended_number": 14,
+   "requires": [
+    "S7-1500 V1.8"
+   ],
+   "source": "sources/s7-1500-v1.8/12_system_types_s7-1500.db",
+   "title": "Arrays of S7-1500 system types, one per wire type (1, 2 and 4 bytes, and the signed OB_ANY). DB_SysTypeArrays of s7commplus #192. FW V1.8 variant: without OPC_UA_LocalizedTextEncodingMask and OPC_UA_ByteStringActualLength, which a test S7-1500 on FW V1.8 lacks.",
+   "leaves": [
+    {
+     "path": "GT_SysTypeArrays_V18_Opt.aHwIo[0]",
+     "member": "aHwIo",
+     "datatype": "HW_IO",
+     "literal": "201",
+     "value": 201,
+     "raw_hex": "00c9",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_SysTypeArrays_V18_Opt.aHwIo[1]",
+     "member": "aHwIo",
+     "datatype": "HW_IO",
+     "literal": "202",
+     "value": 202,
+     "raw_hex": "00ca",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_SysTypeArrays_V18_Opt.aHwIo[2]",
+     "member": "aHwIo",
+     "datatype": "HW_IO",
+     "literal": "203",
+     "value": 203,
+     "raw_hex": "00cb",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_SysTypeArrays_V18_Opt.aDbAny[0]",
+     "member": "aDbAny",
+     "datatype": "DB_ANY",
+     "literal": "211",
+     "value": 211,
+     "raw_hex": "00d3",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_SysTypeArrays_V18_Opt.aDbAny[1]",
+     "member": "aDbAny",
+     "datatype": "DB_ANY",
+     "literal": "212",
+     "value": 212,
+     "raw_hex": "00d4",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_SysTypeArrays_V18_Opt.aObAny[0]",
+     "member": "aObAny",
+     "datatype": "OB_ANY",
+     "literal": "-221",
+     "value": -221,
+     "raw_hex": "ff23",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_SysTypeArrays_V18_Opt.aObAny[1]",
+     "member": "aObAny",
+     "datatype": "OB_ANY",
+     "literal": "222",
+     "value": 222,
+     "raw_hex": "00de",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_SysTypeArrays_V18_Opt.aConnRId[0]",
+     "member": "aConnRId",
+     "datatype": "CONN_R_ID",
+     "literal": "231",
+     "value": 231,
+     "raw_hex": "000000e7",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_SysTypeArrays_V18_Opt.aConnRId[1]",
+     "member": "aConnRId",
+     "datatype": "CONN_R_ID",
+     "literal": "232",
+     "value": 232,
+     "raw_hex": "000000e8",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_SysTypeArrays_V18_Opt.aEventAny[1]",
+     "member": "aEventAny",
+     "datatype": "EVENT_ANY",
+     "literal": "241",
+     "value": 241,
+     "raw_hex": "000000f1",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_SysTypeArrays_V18_Opt.aEventAny[2]",
+     "member": "aEventAny",
+     "datatype": "EVENT_ANY",
+     "literal": "242",
+     "value": 242,
+     "raw_hex": "000000f2",
+     "start_value_from": "DB"
+    }
+   ]
+  },
+  {
+   "name": "GT_SysTypes_V18_Std",
+   "family": "GT_SysTypes_V18",
+   "kind": "global DB",
+   "variant": "standard",
+   "optimized": false,
+   "role": "read-only",
+   "recommended_number": 15,
+   "requires": [
+    "S7-1500 V1.8"
+   ],
+   "source": "sources/s7-1500-v1.8/12_system_types_s7-1500.db",
+   "title": "S7-1500 system types with standard access, BOOL and BYTE members between them. DB_SysTypes_Std of s7commplus #192; its offsets were checked on a real PLC. FW V1.8 variant: without OPC_UA_LocalizedTextEncodingMask and OPC_UA_ByteStringActualLength, which a test S7-1500 on FW V1.8 lacks.",
+   "size": 42,
+   "leaves": [
+    {
+     "path": "GT_SysTypes_V18_Std.b0",
+     "member": "b0",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 0,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.vHwIo",
+     "member": "vHwIo",
+     "datatype": "HW_IO",
+     "literal": "301",
+     "value": 301,
+     "raw_hex": "012d",
+     "start_value_from": "DB",
+     "byte_offset": 2,
+     "bit": null,
+     "size": 2
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.c0",
+     "member": "c0",
+     "datatype": "BYTE",
+     "literal": "BYTE#16#C0",
+     "value": 192,
+     "raw_hex": "c0",
+     "start_value_from": "DB",
+     "byte_offset": 4,
+     "bit": null,
+     "size": 1
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.vObAny",
+     "member": "vObAny",
+     "datatype": "OB_ANY",
+     "literal": "-302",
+     "value": -302,
+     "raw_hex": "fed2",
+     "start_value_from": "DB",
+     "byte_offset": 6,
+     "bit": null,
+     "size": 2
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.vConnRId",
+     "member": "vConnRId",
+     "datatype": "CONN_R_ID",
+     "literal": "303",
+     "value": 303,
+     "raw_hex": "0000012f",
+     "start_value_from": "DB",
+     "byte_offset": 8,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.c1",
+     "member": "c1",
+     "datatype": "BYTE",
+     "literal": "BYTE#16#C1",
+     "value": 193,
+     "raw_hex": "c1",
+     "start_value_from": "DB",
+     "byte_offset": 12,
+     "bit": null,
+     "size": 1
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.vEventAny",
+     "member": "vEventAny",
+     "datatype": "EVENT_ANY",
+     "literal": "304",
+     "value": 304,
+     "raw_hex": "00000130",
+     "start_value_from": "DB",
+     "byte_offset": 14,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.vDbAny",
+     "member": "vDbAny",
+     "datatype": "DB_ANY",
+     "literal": "305",
+     "value": 305,
+     "raw_hex": "0131",
+     "start_value_from": "DB",
+     "byte_offset": 18,
+     "bit": null,
+     "size": 2
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.c2",
+     "member": "c2",
+     "datatype": "BYTE",
+     "literal": "BYTE#16#C2",
+     "value": 194,
+     "raw_hex": "c2",
+     "start_value_from": "DB",
+     "byte_offset": 20,
+     "bit": null,
+     "size": 1
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.aHwIo[0]",
+     "member": "aHwIo",
+     "datatype": "HW_IO",
+     "literal": "311",
+     "value": 311,
+     "raw_hex": "0137",
+     "start_value_from": "DB",
+     "byte_offset": 22,
+     "bit": null,
+     "size": 2
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.aHwIo[1]",
+     "member": "aHwIo",
+     "datatype": "HW_IO",
+     "literal": "312",
+     "value": 312,
+     "raw_hex": "0138",
+     "start_value_from": "DB",
+     "byte_offset": 24,
+     "bit": null,
+     "size": 2
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.aHwIo[2]",
+     "member": "aHwIo",
+     "datatype": "HW_IO",
+     "literal": "313",
+     "value": 313,
+     "raw_hex": "0139",
+     "start_value_from": "DB",
+     "byte_offset": 26,
+     "bit": null,
+     "size": 2
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.c3",
+     "member": "c3",
+     "datatype": "BYTE",
+     "literal": "BYTE#16#C3",
+     "value": 195,
+     "raw_hex": "c3",
+     "start_value_from": "DB",
+     "byte_offset": 28,
+     "bit": null,
+     "size": 1
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.aConnRId[0]",
+     "member": "aConnRId",
+     "datatype": "CONN_R_ID",
+     "literal": "321",
+     "value": 321,
+     "raw_hex": "00000141",
+     "start_value_from": "DB",
+     "byte_offset": 30,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.aConnRId[1]",
+     "member": "aConnRId",
+     "datatype": "CONN_R_ID",
+     "literal": "322",
+     "value": 322,
+     "raw_hex": "00000142",
+     "start_value_from": "DB",
+     "byte_offset": 34,
+     "bit": null,
+     "size": 4
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.aObAny[0]",
+     "member": "aObAny",
+     "datatype": "OB_ANY",
+     "literal": "-331",
+     "value": -331,
+     "raw_hex": "feb5",
+     "start_value_from": "DB",
+     "byte_offset": 38,
+     "bit": null,
+     "size": 2
+    },
+    {
+     "path": "GT_SysTypes_V18_Std.aObAny[1]",
+     "member": "aObAny",
+     "datatype": "OB_ANY",
+     "literal": "332",
+     "value": 332,
+     "raw_hex": "014c",
+     "start_value_from": "DB",
+     "byte_offset": 40,
+     "bit": null,
+     "size": 2
+    }
+   ]
+  },
+  {
    "name": "GT_FB_Alarm_DB",
    "kind": "instance DB",
    "type_name": "GT_FB_Alarm",
@@ -11006,6 +11368,7 @@
    "recommended_number": 61,
    "source": "sources/70_program_alarm_s7-1500.scl",
    "requires": [
+    "S7-1500 V1.8",
     "S7-1500"
    ],
    "role": "alarm",
