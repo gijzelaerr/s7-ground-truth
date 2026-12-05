@@ -488,10 +488,14 @@ ALARM = {
 
 # Variants for CPUs that lack types these blocks use. generate.py derives each one from a block above by
 # dropping the members the CPU lacks, so every start value stays defined once. A variant keeps its block's
-# recommended number (a PLC holds one of the two) and goes in a folder of its own under sources/.
+# recommended number (a PLC holds one of the two) unless first_of_pair says otherwise, and goes in a folder of
+# its own under sources/.
 #   from: derive from the blocks that CPU family can hold; also: and from these families as well.
 #   own_sources: the CPU needs its own copy of every block, even one that has only types it knows.
 #   files: a variant's source file name, where it differs from its block's.
+#   first_of_pair: a _Std variant takes the number of its family's _Opt block, the first of the pair
+#     (GT_Elementary_300_Std is DB10, not DB11), as the first S7-300 import did. For a CPU that holds only
+#     _Std blocks.
 VARIANTS: dict[str, dict] = {
     "S7-1200 V4.0": {
         "suffix": "V40",
@@ -500,6 +504,7 @@ VARIANTS: dict[str, dict] = {
         "also": set(),
         "own_sources": False,
         "files": {},
+        "first_of_pair": False,
         "note": "FW V4.0 variant: without WCHAR and WSTRING, which the S7-1200 has from FW V4.1.",
         "header": "S7-1200 FW V4.0: import instead of the file of the same name in sources/.",
     },
@@ -510,6 +515,7 @@ VARIANTS: dict[str, dict] = {
         "also": {"GT_Time1500"},  # S5TIME and DATE_AND_TIME are classic types
         "own_sources": True,  # its sources have another header and literals
         "files": {"31_time_s7-1500.db": "31_s5time_dt.db"},
+        "first_of_pair": True,
         "note": "S7-300 variant: standard access and the classic STEP 7 types only.",
         "header": "S7-300 (classic STL source): import the files of sources/s7-300/ only, 00_udts.udt first.",
     },
@@ -520,6 +526,7 @@ VARIANTS: dict[str, dict] = {
         "also": set(),
         "own_sources": False,
         "files": {},
+        "first_of_pair": False,
         "note": "FW V1.8 variant: without OPC_UA_LocalizedTextEncodingMask and OPC_UA_ByteStringActualLength, "
         "which a test S7-1500 on FW V1.8 lacks.",
         "header": "S7-1500 FW V1.8: import instead of the file of the same name in sources/.",

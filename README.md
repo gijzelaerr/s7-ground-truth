@@ -153,8 +153,9 @@ slightly between versions.
    choose *Generate blocks from source*. The UDTs have to exist before the DBs
    that use them, and the scratch DB before the alarm FB.
 5. **Set the DB numbers.** Under *Properties > General*, switch numbering to
-   manual and use the numbers in the table above. At minimum, `Read_only` must
-   be DB1 and `Data_block_2` DB2.
+   manual and use the numbers in the table above (on an S7-300, the first
+   number of each row). At minimum, `Read_only` must be DB1 and `Data_block_2`
+   DB2.
 6. **Call the FCs.** In the Main OB (OB1), call `"GT_Cyclic"` and, on an
    S7-1500, `"GT_Cyclic_1500"`. The sources deliberately contain no OB, so
    your OB1 stays as it is.
@@ -361,7 +362,10 @@ the same as in its block. Removing a member moves the members after it, so a
 as a block of its own, with the CPU alone in its `requires`. A variant is named
 after its block with `_V40`, `_V18` or `_300` before `_Opt`/`_Std` (`GT_String_V40_Opt`,
 `GT_Scratch_300_Std`, `Read_only_300`), and keeps its block's recommended number,
-since a PLC holds only one of the two.
+since a PLC holds only one of the two. The S7-300 variants are the exception:
+the S7-300 holds only one block per row of the table, so each takes the first
+number of its row (`GT_Elementary_300_Std` is DB10, not DB11), as the first
+S7-300 import did.
 
 - **S7-1200 FW V4.0** has no WCHAR or WSTRING. Import the S7-1200 files as above,
   but take `20_strings.db`, `21_chars.db`, `22_unicode.db`, `40_arrays.db` and
@@ -385,6 +389,9 @@ since a PLC holds only one of the two.
   S7-1200 has, plus S5TIME and DATE_AND_TIME from `GT_Time1500` (in
   `31_s5time_dt.db`). It has no UDT DB, no FB and no alarm, and `GT_UDT_Sample`
   (which holds a DTL) is left out, so the `Sample` member of `GT_Struct` is too.
+  Give the DBs the first number of each row of the table: `Read_only` DB1,
+  `Data_block_2` DB2, then 10, 20, 22, 24, 30, 32 (`GT_Time1500_300_Std`), 40,
+  50 and 90.
   The S7-300 speaks only the classic protocol: run `check.py --cpu s7-300
   --protocol snap7`, which uses rack 0, slot 2 unless `--slot` says otherwise.
 

@@ -9090,7 +9090,7 @@
    "variant": "standard",
    "optimized": false,
    "role": "read-only",
-   "recommended_number": 11,
+   "recommended_number": 10,
    "requires": [
     "S7-300"
    ],
@@ -9419,7 +9419,7 @@
    "variant": "standard",
    "optimized": false,
    "role": "read-only",
-   "recommended_number": 21,
+   "recommended_number": 20,
    "requires": [
     "S7-300"
    ],
@@ -9532,7 +9532,7 @@
    "variant": "standard",
    "optimized": false,
    "role": "read-only",
-   "recommended_number": 23,
+   "recommended_number": 22,
    "requires": [
     "S7-300"
    ],
@@ -9621,7 +9621,7 @@
    "variant": "standard",
    "optimized": false,
    "role": "read-only",
-   "recommended_number": 25,
+   "recommended_number": 24,
    "requires": [
     "S7-300"
    ],
@@ -9662,7 +9662,7 @@
    "variant": "standard",
    "optimized": false,
    "role": "read-only",
-   "recommended_number": 31,
+   "recommended_number": 30,
    "requires": [
     "S7-300"
    ],
@@ -9799,7 +9799,7 @@
    "variant": "standard",
    "optimized": false,
    "role": "read-only",
-   "recommended_number": 33,
+   "recommended_number": 32,
    "requires": [
     "S7-300"
    ],
@@ -9900,7 +9900,7 @@
    "variant": "standard",
    "optimized": false,
    "role": "read-only",
-   "recommended_number": 41,
+   "recommended_number": 40,
    "requires": [
     "S7-300"
    ],
@@ -10637,7 +10637,7 @@
    "variant": "standard",
    "optimized": false,
    "role": "read-only",
-   "recommended_number": 51,
+   "recommended_number": 50,
    "requires": [
     "S7-300"
    ],
@@ -10858,7 +10858,7 @@
    "variant": "standard",
    "optimized": false,
    "role": "scratch",
-   "recommended_number": 91,
+   "recommended_number": 90,
    "requires": [
     "S7-300"
    ],

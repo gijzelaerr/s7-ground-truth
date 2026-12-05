@@ -276,6 +276,16 @@ def _members(block: Block) -> tuple[Member, ...]:
     return block.members
 
 
+def _first_of_pair(block: Block) -> int:
+    """The number of the _Opt block of ``block``'s family for a _Std block, else ``block``'s own number."""
+    if block.name.endswith("_Std"):
+        opt = block.name[: -len("_Std")] + "_Opt"
+        for other in BLOCKS:
+            if other.name == opt and other.family == block.family:
+                return other.number
+    return block.number
+
+
 def _all_blocks() -> list[tuple[Block, list[str], list[str]]]:
     """Every block with the CPUs it is meant for and the header lines of its source file.
 
@@ -306,7 +316,7 @@ def _all_blocks() -> list[tuple[Block, list[str], list[str]]]:
                 f"{block.family}_{spec['suffix']}",
                 members,
                 block.optimized,
-                block.number,
+                _first_of_pair(block) if spec["first_of_pair"] else block.number,
                 f"{spec['folder']}/{spec['files'].get(block.source, block.source)}",
                 block.role,
                 block.kind,

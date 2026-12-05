@@ -112,6 +112,37 @@ def test_every_target_has_one_block_per_number(target: str) -> None:
     assert len(numbers) == len(set(numbers))
 
 
+def test_s7_300_takes_the_first_number_of_each_pair() -> None:
+    """The S7-300 holds only _Std blocks; the first S7-300 import numbered them 10, 20, ..., not 11, 21, ..."""
+    _, expected = generate.build("en-US")
+    numbers = {b["name"]: b["recommended_number"] for b in expected["blocks"] if b["requires"] == ["S7-300"]}
+    assert numbers == {
+        "Read_only_300": 1,
+        "Data_block_2_300": 2,
+        "GT_Elementary_300_Std": 10,
+        "GT_String_300_Std": 20,
+        "GT_Char_300_Std": 22,
+        "GT_Unicode_300_Std": 24,
+        "GT_Time_300_Std": 30,
+        "GT_Time1500_300_Std": 32,
+        "GT_Array_300_Std": 40,
+        "GT_Struct_300_Std": 50,
+        "GT_Scratch_300_Std": 90,
+    }
+
+
+def test_other_variants_keep_their_blocks_number() -> None:
+    _, expected = generate.build("en-US")
+    by_name = {b["name"]: b["recommended_number"] for b in expected["blocks"]}
+    for variant, original in [
+        ("GT_String_V40_Std", "GT_String_Std"),
+        ("GT_Scratch_V40_Opt", "GT_Scratch_Opt"),
+        ("GT_SysTypes_V18_Std", "GT_SysTypes_Std"),
+        ("GT_SysTypeArrays_V18_Opt", "GT_SysTypeArrays_Opt"),
+    ]:
+        assert by_name[variant] == by_name[original], variant
+
+
 def test_variants_hold_only_the_types_of_their_cpu() -> None:
     _, expected = generate.build("en-US")
     for block in expected["blocks"]:
