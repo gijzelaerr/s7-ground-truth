@@ -541,6 +541,38 @@ def parse_numbers(pairs: Sequence[str]) -> dict[str, int]:
     return numbers
 
 
+def parse_names(pairs: Sequence[str]) -> dict[str, str]:
+    names = {}
+    for pair in pairs:
+        expected, sep, actual = pair.partition("=")
+        if not sep or not expected or not actual:
+            raise argparse.ArgumentTypeError(f"--db-name takes EXPECTED=ACTUAL, got {pair!r}")
+        names[expected] = actual
+    return names
+
+
+def rename_blocks(blocks: Sequence[dict[str, Any]], names: dict[str, str]) -> list[dict[str, Any]]:
+    """The blocks, with each block in ``names`` given the name the PLC holds it under.
+
+    For a PLC whose DB has another name than expected_values.json gives it, e.g. a
+    variant made by editing the original block in TIA: ``GT_SysTypes_V18_Std`` kept as
+    ``GT_SysTypes_Std``. The leaf paths change with the block name.
+    """
+    unknown = set(names) - {block["name"] for block in blocks}
+    if unknown:
+        raise argparse.ArgumentTypeError(f"--db-name: no block named {', '.join(sorted(unknown))}")
+    out = []
+    for block in blocks:
+        actual = names.get(block["name"])
+        if actual is None:
+            out.append(block)
+            continue
+        prefix = len(block["name"])
+        leaves = [{**leaf, "path": actual + leaf["path"][prefix:]} for leaf in block["leaves"]]
+        out.append({**block, "name": actual, "leaves": leaves})
+    return out
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--host", required=True, help="PLC address")
@@ -559,6 +591,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         metavar="NAME=N",
         help="DB number for python-snap7 when s7commplus cannot list the DBs (default: recommended_number)",
+    )
+    parser.add_argument(
+        "--db-name",
+        action="append",
+        default=[],
+        metavar="EXPECTED=ACTUAL",
+        help="the name a DB has on the PLC, where it differs from expected_values.json (repeatable)",
     )
     parser.add_argument("--no-offsets", action="store_true", help="skip comparing browsed offsets (s7commplus)")
     parser.add_argument("--write", action="store_true", help="also write and restore the scratch DBs")
@@ -605,7 +644,7 @@ def run(
         raise SystemExit("an S7-300 speaks only the classic protocol: use --protocol snap7")
     if getattr(args, "slot", None) is None:
         args.slot = 2 if args.cpu == "s7-300" else 1
-    blocks = load_expected(args.expected)
+    blocks = rename_blocks(load_expected(args.expected), parse_names(getattr(args, "db_name", [])))
     names = {block["name"]: block["recommended_number"] for block in blocks}
     results: list[Result] = []
     if args.protocol in ("s7commplus", "both"):

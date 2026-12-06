@@ -530,3 +530,16 @@ def test_s7_1200_v40_skips_the_wide_strings() -> None:
     names = {block["name"] for block in check.select_blocks(BLOCKS, "s7-1200-v4.0")}
     assert "GT_String_V40_Opt" in names and "GT_String_Opt" not in names
     assert "GT_Elementary_Opt" in names and "GT_Elementary1500_Opt" not in names
+
+
+def test_db_name_override() -> None:
+    blocks = check.load_expected(check.DEFAULT_EXPECTED)
+    renamed = check.rename_blocks(blocks, check.parse_names(["GT_SysTypes_V18_Std=GT_SysTypes_Std"]))
+    block = next(b for b in renamed if b["name"] == "GT_SysTypes_Std" and "S7-1500 V1.8" in b["requires"])
+    assert block["leaves"] and all(leaf["path"].startswith("GT_SysTypes_Std.") for leaf in block["leaves"])
+    # the original S7-1500 block keeps its name, and the input is not changed
+    assert any(b["name"] == "GT_SysTypes_V18_Std" for b in blocks)
+    with pytest.raises(argparse.ArgumentTypeError):
+        check.parse_names(["GT_SysTypes_V18_Std"])
+    with pytest.raises(argparse.ArgumentTypeError):
+        check.rename_blocks(blocks, {"No_Such_Block": "X"})
