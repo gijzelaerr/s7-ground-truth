@@ -73,14 +73,16 @@ S7_1500_ONLY = {"LWORD", "LINT", "ULINT", "LTIME", "LTOD", "LDT", "S5TIME", "DAT
 S7_1500_ONLY |= set(codec.SYSTEM_TYPES)
 
 # The CPUs a block can be meant for. "S7-1200" is FW V4.1 and later; FW V4.0 lacks WCHAR and WSTRING.
+# "S7-1500 V1.8" lacks the two OPC UA system types, as seen on a test S7-1500 on FW V1.8.
 # The S7-300 has only the classic STEP 7 types and standard (non-optimized) access.
-TARGETS = ("S7-300", "S7-1200 V4.0", "S7-1200", "S7-1500")
+TARGETS = ("S7-300", "S7-1200 V4.0", "S7-1200", "S7-1500 V1.8", "S7-1500")
 CLASSIC_TYPES = frozenset(
     {"BOOL", "BYTE", "WORD", "DWORD", "INT", "DINT", "REAL", "CHAR", "STRING"}
     | {"TIME", "S5TIME", "DATE", "TIME_OF_DAY", "DATE_AND_TIME"}
 )
 UNSUPPORTED: dict[str, frozenset[str]] = {
     "S7-1500": frozenset(),
+    "S7-1500 V1.8": frozenset({"OPC_UA_LOCALIZEDTEXTENCODINGMASK", "OPC_UA_BYTESTRINGACTUALLENGTH"}),
     "S7-1200": frozenset(S7_1500_ONLY),
     "S7-1200 V4.0": frozenset(S7_1500_ONLY | {"WCHAR", "WSTRING"}),
     "S7-300": frozenset(set(SCL_NAMES) | {"STRING", "WSTRING"}) - CLASSIC_TYPES,

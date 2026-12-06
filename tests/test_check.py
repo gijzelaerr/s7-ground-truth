@@ -495,6 +495,20 @@ def test_password_comes_only_from_the_environment(monkeypatch: pytest.MonkeyPatc
     assert "password" not in options and "password_env" in options
 
 
+def test_s7_1500_v18_reads_the_variants_without_the_opc_ua_types() -> None:
+    v18 = {b["name"] for b in check.select_blocks(BLOCKS, "s7-1500-v1.8")}
+    s1500 = {b["name"] for b in check.select_blocks(BLOCKS, "s7-1500")}
+    assert {"GT_SysTypeArrays_V18_Opt", "GT_SysTypes_V18_Std"} <= v18
+    assert not {"GT_SysTypeArrays_Opt", "GT_SysTypes_Std"} & v18
+    assert v18 - {"GT_SysTypeArrays_V18_Opt", "GT_SysTypes_V18_Std"} == s1500 - {
+        "GT_SysTypeArrays_Opt",
+        "GT_SysTypes_Std",
+    }
+    fake = FakeSnap7(BLOCKS, target="S7-1500 V1.8")
+    results = check.run(args_for(protocol="snap7", cpu="s7-1500-v1.8"), {"snap7": lambda args: fake})
+    assert results and all(r.status == check.PASS for r in results)
+
+
 def test_s7_300_reads_only_its_own_blocks_over_snap7() -> None:
     chosen = check.select_blocks(BLOCKS, "s7-300", standard_only=True)
     assert chosen and all(block["requires"] == ["S7-300"] for block in chosen)

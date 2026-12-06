@@ -22,7 +22,11 @@ CPU or about the library, not about someone's test DB. The project has three par
 > one S7-1500 (2026-12-03). With the DTL start values corrected in TIA, every
 > value and offset matches. The sources now set them the same way, but have not
 > been imported again since. `--write` passed on the same CPU with both libraries.
-> The S7-1200 and S7-300 sets have not been tried yet. [What may need fixing in TIA](#what-may-need-fixing-in-tia)
+> On 2026-12-05 the S7-1200 (FW V4.1+ and V4.0), S7-1500 FW V1.8 and S7-300 sets
+> were read from test PLCs as well, and `--write` passed on all of them. Every value
+> and offset matched except `GT_String_*.StrEscapes` on the S7-1200 and S7-1500
+> (`$5` read as the character 0x05), which is still being looked into.
+> [What may need fixing in TIA](#what-may-need-fixing-in-tia)
 > lists the constructs most likely to need fixes. Please fix the model in
 > `groundtruth/blocks.py` or the generator, not only the generated sources, so
 > `expected_values.json` stays in step.
@@ -66,6 +70,7 @@ sources/                      TIA Portal sources (generated; CRLF line endings)
   90_scratch.db               GT_Scratch_Opt/_Std (writable)
   s7-1200-v4.0/               S7-1200 FW V4.0: the five files above that use WCHAR or WSTRING, without them
   s7-300/                     S7-300: classic STL sources of every block it can hold (standard access only)
+  s7-1500-v1.8/               S7-1500 FW V1.8: 12_system_types_s7-1500.db without the two OPC UA system types
 expected_values.json          expected start values (generated)
 expected_values.schema.json   JSON Schema of expected_values.json
 check.py                      the checker
@@ -93,8 +98,8 @@ uv run python -m groundtruth.generate
 | `Data_block_2` | 2 | both | s7commplus e2e scratch DB, same layout. The s7commplus acceptance suite writes it |
 | `GT_Elementary` | 10 / 11 | both | BOOL (10, across a byte boundary), BYTE, WORD, DWORD, SINT, INT, DINT, USINT, UINT, UDINT, REAL, LREAL: min, max, negative, fractional |
 | `GT_Elementary1500` | 12 / 13 | S7-1500 | LWORD, LINT, ULINT (min, max, large), an array of LINT |
-| `GT_SysTypeArrays_Opt` | 14 | S7-1500 | arrays of the system types HW_IO, DB_ANY, OB_ANY, CONN_R_ID, EVENT_ANY, OPC_UA_LocalizedTextEncodingMask and OPC_UA_ByteStringActualLength (optimized only) |
-| `GT_SysTypes_Std` | 15 | S7-1500 | the same system types with standard access, with BOOL and BYTE members between them (non-optimized only) |
+| `GT_SysTypeArrays_Opt` | 14 | S7-1500 | arrays of the system types HW_IO, DB_ANY, OB_ANY, CONN_R_ID, EVENT_ANY, OPC_UA_LocalizedTextEncodingMask and OPC_UA_ByteStringActualLength (optimized only). FW V1.8: `GT_SysTypeArrays_V18_Opt`, without the OPC UA types |
+| `GT_SysTypes_Std` | 15 | S7-1500 | the same system types with standard access, with BOOL and BYTE members between them (non-optimized only). FW V1.8: `GT_SysTypes_V18_Std`, without the OPC UA types |
 | `GT_String` | 20 / 21 | both | STRING[1], [10], [20], [254] and WSTRING[1], [10], [254]: empty, partial, full; escapes `$'`, `$$`, `$T` |
 | `GT_Char` | 22 / 23 | both | CHAR and WCHAR, ASCII, including `'` and `$` |
 | `GT_Unicode` | 24 / 25 | both | non-ASCII CHAR (`ä`), WCHAR (`€`, `Ω`), STRING (Latin-1), WSTRING (Latin-1, `€`, Greek, CJK) |
@@ -146,14 +151,15 @@ slightly between versions.
    - S7-1500 only: `11_elementary_s7-1500.db`, `12_system_types_s7-1500.db`, `31_time_s7-1500.db`,
      `70_program_alarm_s7-1500.scl` (after `90_scratch.db`).
 
-   For an S7-1200 on FW V4.0 or an S7-300, see
-   [Older CPUs](#older-cpus-s7-1200-fw-v40-and-s7-300) for the files to use instead.
+   For an S7-1200 on FW V4.0, an S7-1500 on FW V1.8 or an S7-300, see
+   [Older CPUs](#older-cpus-s7-1200-fw-v40-s7-1500-fw-v18-and-s7-300) for the files to use instead.
 4. **Generate the blocks.** Right-click each source, in the same order, and
    choose *Generate blocks from source*. The UDTs have to exist before the DBs
    that use them, and the scratch DB before the alarm FB.
 5. **Set the DB numbers.** Under *Properties > General*, switch numbering to
-   manual and use the numbers in the table above. At minimum, `Read_only` must
-   be DB1 and `Data_block_2` DB2.
+   manual and use the numbers in the table above (on an S7-300, the first
+   number of each row). At minimum, `Read_only` must be DB1 and `Data_block_2`
+   DB2.
 6. **Call the FCs.** In the Main OB (OB1), call `"GT_Cyclic"` and, on an
    S7-1500, `"GT_Cyclic_1500"`. The sources deliberately contain no OB, so
    your OB1 stays as it is.
@@ -200,6 +206,7 @@ uv sync
 uv run check.py --host PLC_ADDRESS                               # s7commplus, read-only, S7-1500
 uv run check.py --host PLC_ADDRESS --cpu s7-1200                 # skip the S7-1500-only DBs
 uv run check.py --host PLC_ADDRESS --cpu s7-1200-v4.0            # the FW V4.0 variants instead of the wide-string DBs
+uv run check.py --host PLC_ADDRESS --cpu s7-1500-v1.8            # the FW V1.8 variants of the system-type DBs
 uv run check.py --host PLC_ADDRESS --cpu s7-300 --protocol snap7 # the S7-300 set, rack 0 slot 2
 uv run check.py --host PLC_ADDRESS --protocol both               # also python-snap7 over PUT/GET
 uv run check.py --host PLC_ADDRESS --protocol snap7 --db-number GT_Array_Std=141
@@ -332,7 +339,7 @@ versions. Where a row says "unsure", please report what your CPU does.**
 | TIME, DATE, TIME_OF_DAY, DTL | yes | yes | `GT_Time` |
 | S5TIME, DATE_AND_TIME | **no** | yes | `GT_Time1500` |
 | LTIME, LTOD, LDT | **no** | yes | `GT_Time1500` |
-| System types (HW_IO, DB_ANY, OB_ANY, CONN_R_ID, EVENT_ANY, two OPC UA types) | **treated as unsupported** (some exist on the S7-1200; untested) | yes | `GT_SysTypeArrays`, `GT_SysTypes` |
+| System types (HW_IO, DB_ANY, OB_ANY, CONN_R_ID, EVENT_ANY, two OPC UA types) | **treated as unsupported** (some exist on the S7-1200; untested) | yes (a test S7-1500 on FW V1.8 lacks the two OPC UA types) | `GT_SysTypeArrays`, `GT_SysTypes` |
 | Arrays (up to 6 dimensions, negative bounds), structs, UDTs | yes | yes | `GT_Array`, `GT_Struct`, `GT_UdtDb` |
 | Optimized and non-optimized DBs | yes | yes | all `_Opt` / `_Std` |
 | L-types (LTIME, LTOD, LDT) in a **non-optimized** DB | n/a | unsure | `GT_Time1500_Std`, `GT_Elementary1500_Std` |
@@ -345,25 +352,40 @@ WCHAR, WSTRING and DTL.
 On an S7-1200, skip `11_elementary_s7-1500.db`, `12_system_types_s7-1500.db`, `31_time_s7-1500.db` and
 `70_program_alarm_s7-1500.scl`, and run `check.py --cpu s7-1200`.
 `expected_values.json` lists the CPUs a block is meant for in its `requires`:
-`S7-300`, `S7-1200 V4.0`, `S7-1200` (FW V4.1 and later) and `S7-1500`. No block
+`S7-300`, `S7-1200 V4.0`, `S7-1200` (FW V4.1 and later), `S7-1500 V1.8` (an
+S7-1500 without the two OPC UA system types) and `S7-1500`. No block
 needs a different value per CPU: blocks with the S7-1500-only types are left
 out on an S7-1200 rather than edited.
 
-### Older CPUs: S7-1200 FW V4.0 and S7-300
+### Older CPUs: S7-1200 FW V4.0, S7-1500 FW V1.8 and S7-300
 
 For these, `generate.py` derives variants from the blocks in `blocks.py`: the
 same blocks without the members the CPU lacks. Every value a variant keeps is
 the same as in its block. Removing a member moves the members after it, so a
 `_Std` variant has offsets of its own; `expected_values.json` lists each variant
 as a block of its own, with the CPU alone in its `requires`. A variant is named
-after its block with `_V40` or `_300` before `_Opt`/`_Std` (`GT_String_V40_Opt`,
+after its block with `_V40`, `_V18` or `_300` before `_Opt`/`_Std` (`GT_String_V40_Opt`,
 `GT_Scratch_300_Std`, `Read_only_300`), and keeps its block's recommended number,
-since a PLC holds only one of the two.
+since a PLC holds only one of the two. The S7-300 variants are the exception:
+the S7-300 holds only one block per row of the table, so each takes the first
+number of its row (`GT_Elementary_300_Std` is DB10, not DB11), as the first
+S7-300 import did.
 
 - **S7-1200 FW V4.0** has no WCHAR or WSTRING. Import the S7-1200 files as above,
   but take `20_strings.db`, `21_chars.db`, `22_unicode.db`, `40_arrays.db` and
   `90_scratch.db` from `sources/s7-1200-v4.0/` instead of `sources/`. Run
   `check.py --cpu s7-1200-v4.0`.
+- **S7-1500 FW V1.8**: a test S7-1500 on FW V1.8 has no
+  OPC_UA_LocalizedTextEncodingMask and no OPC_UA_ByteStringActualLength, so
+  `GT_SysTypeArrays_Opt` and `GT_SysTypes_Std` do not import there; every other
+  S7-1500 block does. Import the S7-1500 files as above, but take
+  `12_system_types_s7-1500.db` from `sources/s7-1500-v1.8/` instead of
+  `sources/`. It holds `GT_SysTypeArrays_V18_Opt` and `GT_SysTypes_V18_Std`:
+  the same members and start values without those two types. In
+  `GT_SysTypes_V18_Std` the one-byte mask after `c0` took a byte that alignment
+  pads anyway, so the other members keep their offsets and the DB shrinks from
+  50 to 42 bytes. Run `check.py --cpu s7-1500-v1.8`. Which firmware version
+  added the two types is not known.
 - **S7-300** has only the classic STEP 7 types: BOOL, BYTE, WORD, DWORD, INT,
   DINT, REAL, CHAR, STRING, TIME, S5TIME, DATE, TIME_OF_DAY and DATE_AND_TIME,
   and only standard access. `sources/s7-300/` is a complete set: import its files
@@ -371,6 +393,9 @@ since a PLC holds only one of the two.
   S7-1200 has, plus S5TIME and DATE_AND_TIME from `GT_Time1500` (in
   `31_s5time_dt.db`). It has no UDT DB, no FB and no alarm, and `GT_UDT_Sample`
   (which holds a DTL) is left out, so the `Sample` member of `GT_Struct` is too.
+  Give the DBs the first number of each row of the table: `Read_only` DB1,
+  `Data_block_2` DB2, then 10, 20, 22, 24, 30, 32 (`GT_Time1500_300_Std`), 40,
+  50 and 90.
   The S7-300 speaks only the classic protocol: run `check.py --cpu s7-300
   --protocol snap7`, which uses rack 0, slot 2 unless `--slot` says otherwise.
 
@@ -441,15 +466,15 @@ These are the constructs least certain to import cleanly. Fix them in
   `GT_Time1500_Std`). If TIA refuses them, remove the `_Std` variant of those
   families.
 
-- **The S7-300 sources** (`sources/s7-300/`) have not been imported anywhere
-  yet. They follow the classic STL source form: no `S7_Optimized_Access`
+- **The S7-300 sources** (`sources/s7-300/`) have been imported once and read
+  back as expected (with the DB numbers now recommended). They follow the classic STL source form: no `S7_Optimized_Access`
   attribute, no `NON_RETAIN`, members in `STRUCT ... END_STRUCT;`, and the
   classic literals `B#16#0F`, `W#16#ABCD`, `DW#16#12345678` and `L#42` for
   BYTE, WORD, DWORD and DINT. TIA's own export for an S7-300 may differ; a
   *Generate source from blocks* export of any DB on an S7-300 shows what to
   copy.
 - **The S7-1200 FW V4.0 variants** use the same syntax as the other sources and
-  have not been imported yet either.
+  have been imported once and read back as expected.
 
 ### Layout assumptions
 

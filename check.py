@@ -8,6 +8,7 @@ absolute address over PUT/GET.
     uv run check.py --host PLC_ADDRESS                       # s7commplus, read-only
     uv run check.py --host PLC_ADDRESS --protocol both --cpu s7-1200
     uv run check.py --host PLC_ADDRESS --protocol snap7 --cpu s7-300    # rack 0, slot 2
+    uv run check.py --host PLC_ADDRESS --cpu s7-1500-v1.8    # an S7-1500 without the OPC UA system types
     uv run check.py --host PLC_ADDRESS --tls --password-env S7_PASSWORD
     uv run check.py --host PLC_ADDRESS --write               # also write and restore the scratch DBs
     uv run check.py --host PLC_ADDRESS --comments            # also compare the TIA comments (s7commplus)
@@ -33,8 +34,15 @@ from groundtruth import codec
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_EXPECTED = HERE / "expected_values.json"
-# --cpu choices, and the expected_values.json target each one reads. s7-1200 is FW V4.1 or later.
-TARGET_OF = {"s7-300": "S7-300", "s7-1200-v4.0": "S7-1200 V4.0", "s7-1200": "S7-1200", "s7-1500": "S7-1500"}
+# --cpu choices, and the expected_values.json target each one reads. s7-1200 is FW V4.1 or later;
+# s7-1500-v1.8 is an S7-1500 without the two OPC UA system types, as seen on FW V1.8.
+TARGET_OF = {
+    "s7-300": "S7-300",
+    "s7-1200-v4.0": "S7-1200 V4.0",
+    "s7-1200": "S7-1200",
+    "s7-1500-v1.8": "S7-1500 V1.8",
+    "s7-1500": "S7-1500",
+}
 CPUS = tuple(TARGET_OF)
 DTL_PARTS = (
     ("YEAR", 2),
