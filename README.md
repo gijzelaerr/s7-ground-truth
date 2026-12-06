@@ -210,11 +210,16 @@ uv run check.py --host PLC_ADDRESS --cpu s7-1500-v1.8            # the FW V1.8 v
 uv run check.py --host PLC_ADDRESS --cpu s7-300 --protocol snap7 # the S7-300 set, rack 0 slot 2
 uv run check.py --host PLC_ADDRESS --protocol both               # also python-snap7 over PUT/GET
 uv run check.py --host PLC_ADDRESS --protocol snap7 --db-number GT_Array_Std=141
+uv run check.py --host PLC_ADDRESS --cpu s7-1500-v1.8 --db-name GT_SysTypes_V18_Std=GT_SysTypes_Std  # a DB under another name
 uv run check.py --host PLC_ADDRESS --block GT_String --all       # one category, every row
 uv run check.py --host PLC_ADDRESS --write                       # also write and restore GT_Scratch_*
 uv run check.py --host PLC_ADDRESS --comments --comment-language en-US --comment-language de-DE
 uv run check.py --host PLC_ADDRESS --report result.json          # results as JSON too
 ```
+
+`--db-name EXPECTED=ACTUAL` reads a DB under the name it has on the PLC, for
+example a FW V1.8 variant made by editing the original block in TIA, which keeps
+the original name. The results then show the PLC's name.
 
 Password and user name come from environment variables (`S7_PASSWORD`,
 `S7_USERNAME`; rename them with `--password-env` and `--username-env`). Pass
