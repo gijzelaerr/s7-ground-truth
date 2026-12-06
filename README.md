@@ -22,7 +22,11 @@ CPU or about the library, not about someone's test DB. The project has three par
 > one S7-1500 (2026-12-03). With the DTL start values corrected in TIA, every
 > value and offset matches. The sources now set them the same way, but have not
 > been imported again since. `--write` passed on the same CPU with both libraries.
-> The S7-1200 and S7-300 sets have not been tried yet. [What may need fixing in TIA](#what-may-need-fixing-in-tia)
+> On 2026-12-05 the S7-1200 (FW V4.1+ and V4.0), S7-1500 FW V1.8 and S7-300 sets
+> were read from test PLCs as well, and `--write` passed on all of them. Every value
+> and offset matched except `GT_String_*.StrEscapes` on the S7-1200 and S7-1500
+> (`$5` read as the character 0x05), which is still being looked into.
+> [What may need fixing in TIA](#what-may-need-fixing-in-tia)
 > lists the constructs most likely to need fixes. Please fix the model in
 > `groundtruth/blocks.py` or the generator, not only the generated sources, so
 > `expected_values.json` stays in step.
@@ -462,15 +466,15 @@ These are the constructs least certain to import cleanly. Fix them in
   `GT_Time1500_Std`). If TIA refuses them, remove the `_Std` variant of those
   families.
 
-- **The S7-300 sources** (`sources/s7-300/`) have not been imported anywhere
-  yet. They follow the classic STL source form: no `S7_Optimized_Access`
+- **The S7-300 sources** (`sources/s7-300/`) have been imported once and read
+  back as expected (with the DB numbers now recommended). They follow the classic STL source form: no `S7_Optimized_Access`
   attribute, no `NON_RETAIN`, members in `STRUCT ... END_STRUCT;`, and the
   classic literals `B#16#0F`, `W#16#ABCD`, `DW#16#12345678` and `L#42` for
   BYTE, WORD, DWORD and DINT. TIA's own export for an S7-300 may differ; a
   *Generate source from blocks* export of any DB on an S7-300 shows what to
   copy.
 - **The S7-1200 FW V4.0 variants** use the same syntax as the other sources and
-  have not been imported yet either.
+  have been imported once and read back as expected.
 
 ### Layout assumptions
 
