@@ -105,7 +105,7 @@ uv run python -m groundtruth.generate
 | `GT_Unicode` | 24 / 25 | both | non-ASCII CHAR (`ä`), WCHAR (`€`, `Ω`), STRING (Latin-1), WSTRING (Latin-1, `€`, Greek, CJK) |
 | `GT_Time` | 30 / 31 | both | TIME (min, max, negative), DATE (min, max), TIME_OF_DAY, DTL (1970, 2262, a normal date) |
 | `GT_Time1500` | 32 / 33 | S7-1500 | S5TIME (all time bases), LTIME (min, max), LTOD, DATE_AND_TIME (1990, 2089), LDT (1970, 2262) |
-| `GT_Array` | 40 / 41 | both | 1-D, 2-D and 3-D arrays, lower bounds 5 and -2, arrays of BOOL (1-D and 2-D), BYTE, CHAR, STRING, WSTRING, TIME, an inline struct and a UDT |
+| `GT_Array` | 40 / 41 | both | 1-D, 2-D and 3-D arrays, lower bounds 5 and -2, arrays of BOOL (1-D and 2-D), BYTE, CHAR, STRING, WSTRING, TIME, an inline struct and a UDT (1-D and 2-D) |
 | `GT_Struct` | 50 / 51 | both | three nesting levels of STRUCT, UDTs with partly overridden defaults, a UDT nested in a UDT, a struct holding a UDT and an array |
 | `GT_UdtDb` | 52 / 53 | both | a DB declared of the UDT `GT_UDT_Sample` |
 | `GT_FB_Counter_DB` | 60 | both | instance DB of `GT_FB_Counter` (optimized only): inputs, outputs and statics, FB defaults and instance overrides |
@@ -500,8 +500,8 @@ OPC_UA_LocalizedTextEncodingMask starting on an odd byte. These cases are
 educated guesses, and the s7commplus offset check will confirm or refute them:
 
 - arrays of BOOL, and especially the 2-D `BoolMatrix` (assumed packed bit by
-  bit across rows); they sit at the end of `GT_Array_Std`, so a wrong guess
-  cannot shift other members;
+  bit across rows); they sit at the end of `GT_Array_Std`, followed only by
+  `UdtMatrix`, so a wrong guess can shift only that;
 - `Array of String[8]` and `Array of WString[4]` (element sizes 10 and 12;
   the model refuses odd-sized string elements);
 - padding after structs and UDTs (`GT_UDT_Point` takes 10 bytes, not 9);
