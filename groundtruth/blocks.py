@@ -259,6 +259,12 @@ _STRUCTS = _seq(
         {"Tag": "M", "P": {"Valid": False}, "Values": [-1, 0, 1]},
     ),
     Member("LastFlag", E("BOOL"), True),
+    # Ten BOOLs in a struct, so in the standard DBs struct members span bits 0..7 and a second byte.
+    Member(
+        "Flags",
+        Struct(_seq(*(Member(f"F{i}", E("BOOL")) for i in range(10)))),
+        {f"F{i}": v for i, v in enumerate([True, False, False, True, True, True, False, True, False, True])},
+    ),
 )
 
 _UDT_DB = _seq(
@@ -332,6 +338,16 @@ _SYSTYPES_STD = _seq(
     Member("aObAny", Arr(((0, 1),), E("OB_ANY")), [-331, 332]),
     Member("aUaMask", Arr(((0, 2),), E("OPC_UA_LOCALIZEDTEXTENCODINGMASK")), [0x06, 0x07, 0x08]),
     Member("vUaLen", E("OPC_UA_BYTESTRINGACTUALLENGTH"), 3000000341),
+)
+
+
+# The members of IEC_TIMER that TIA shows in a DB of that type. The PLC also has ST (TIME) and RU (BOOL),
+# which TIA hides; they are left out.
+_IEC_TIMER = _seq(
+    Member("PT", E("TIME"), 3250),
+    Member("ET", E("TIME")),
+    Member("IN", E("BOOL")),
+    Member("Q", E("BOOL")),
 )
 
 
@@ -433,6 +449,32 @@ BLOCKS: list[Block] = [
         "31_time_s7-1500.db",
         "S5TIME, DATE_AND_TIME, LTIME, LTOD and LDT (S7-1500 only).",
     ),
+    Block(
+        "GT_Timer_Ctrl",
+        "GT_Timer",
+        _seq(
+            Member("Start", E("BOOL"), False, write=True),
+            Member("Done", E("BOOL"), False),
+            Member("Elapsed", E("TIME"), 0),
+        ),
+        True,
+        35,
+        "32_iec_timer.scl",
+        role="scratch",
+        title="Start starts GT_Timer_Opt: IN while it times, Q after PT. Done and Elapsed get its Q and ET.",
+    ),
+    Block(
+        "GT_Timer_Opt",
+        "GT_Timer",
+        _IEC_TIMER,
+        True,
+        34,
+        "32_iec_timer.scl",
+        kind="system type DB",
+        type_name="IEC_TIMER",
+        title="A DB of the system type IEC_TIMER. GT_Timer_Cycle runs it as a TON with IN := GT_Timer_Ctrl.Start "
+        "and its own PT.",
+    ),
     *_pair(
         "GT_Array",
         _ARRAYS,
@@ -441,7 +483,14 @@ BLOCKS: list[Block] = [
         "1-D, 2-D and 3-D arrays, non-zero and negative lower bounds, arrays of BOOL, STRING, structs and UDTs.",
         version="0.2",
     ),
-    *_pair("GT_Struct", _STRUCTS, (50, 51), "50_structs.db", "Nested structs and UDTs; UDT defaults as start values."),
+    *_pair(
+        "GT_Struct",
+        _STRUCTS,
+        (50, 51),
+        "50_structs.db",
+        "Nested structs and UDTs; UDT defaults as start values.",
+        version="0.2",
+    ),
     *_pair(
         "GT_UdtDb",
         _UDT_DB,

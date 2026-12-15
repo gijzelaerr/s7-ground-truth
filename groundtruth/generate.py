@@ -138,7 +138,8 @@ def db_source(block: Block, leaves: list[Leaf], language: str) -> list[str]:
     if block.kind == "global DB":
         lines += [f"{INDENT}VAR", *declare(block.members, 2, language, with_defaults=False), f"{INDENT}END_VAR"]
     else:
-        lines.append(f'"{block.type_name}"')
+        quote = "" if block.kind == "system type DB" else '"'  # SCL writes a system type unquoted
+        lines.append(f"{quote}{block.type_name}{quote}")
     lines += ["", "", "BEGIN", *assignments(leaves, block.name), "END_DATA_BLOCK", "", ""]
     return lines
 
@@ -203,6 +204,30 @@ def fb_counter_source(instance: Block, leaves: list[Leaf], language: str) -> lis
         "",
     ]
     return lines
+
+
+def timer_ob_source() -> list[str]:
+    """A program cycle OB that runs GT_Timer_Opt as a TON wired to GT_Timer_Ctrl.
+
+    Without a call, the timer's IN, ET and Q keep their start values.
+    """
+    # A TON starts on a rising edge of IN against the IN it stored, so it cannot be fed its own IN, and
+    # with Q and ET left unconnected its ET and Q never moved on an S7-1500.
+    db = '"GT_Timer_Opt"'
+    ctrl = '"GT_Timer_Ctrl"'
+    return [
+        "// GT_Timer_Cycle: a program cycle OB of its own (give it a free number >= 123 if TIA asks), so OB1",
+        "// stays as it is. It runs GT_Timer_Opt as a TON: set GT_Timer_Ctrl.Start to start it.",
+        'ORGANIZATION_BLOCK "GT_Timer_Cycle"',
+        "{ S7_Optimized_Access := 'TRUE' }",
+        "VERSION : 0.1",
+        "",
+        "BEGIN",
+        f"{INDENT}{db}.TON(IN := {ctrl}.Start, PT := {db}.PT, Q => {ctrl}.Done, ET => {ctrl}.Elapsed);",
+        "END_ORGANIZATION_BLOCK",
+        "",
+        "",
+    ]
 
 
 def alarm_source(language: str) -> list[str]:
@@ -362,6 +387,7 @@ def build(language: str) -> tuple[dict[str, str], dict[str, Any]]:
         entry["leaves"] = [leaf_json(leaf, block.optimized) for leaf in leaves]
         blocks_json.append(entry)
     files["70_program_alarm_s7-1500.scl"] = alarm_source(language)
+    files["32_iec_timer.scl"] += timer_ob_source()
     s7_300_udts = [udt for udt in UDTS.values() if supports("S7-300", UdtRef(udt.name), UDTS)]
     files[f"{VARIANTS['S7-300']['folder']}/00_udts.udt"] = udt_source(language, s7_300_udts, classic=True)
     for other in OTHER_BLOCKS:

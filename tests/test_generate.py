@@ -75,10 +75,11 @@ def test_second_language_build_differs_only_in_comments() -> None:
 
 def test_expected_values_cover_every_start_value_assignment() -> None:
     texts, expected = generate.build("en-US")
-    assigned = sum(len(re.findall(r"^   \S.* := .*;$", t, re.M)) for t in texts.values())
+    # ^DATA_BLOCK, not DATA_BLOCK: the latter also matches inside END_DATA_BLOCK
+    bodies = [b for t in texts.values() for b in re.findall(r"^DATA_BLOCK .*?^END_DATA_BLOCK", t, re.M | re.S)]
+    assigned = sum(len(re.findall(r"^   \S.* := .*;$", b, re.M)) for b in bodies)
     leaves = [leaf for block in expected["blocks"] for leaf in block["leaves"] if leaf["start_value_from"] == "DB"]
-    fb_code = 2  # #Count and #Busy in GT_FB_Counter's body (the IF body is indented deeper)
-    assert assigned == len(leaves) + fb_code
+    assert assigned == len(leaves)
 
 
 def test_dtl_start_values_are_one_literal() -> None:

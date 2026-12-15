@@ -41,6 +41,11 @@ production system.
 - `check.py` is read-only unless you pass `--write`. With `--write` it writes
   only to the DBs whose role is `scratch` (`GT_Scratch_Opt`, `GT_Scratch_Std`)
   and then writes back what it found. It never writes `AlarmTrigger`.
+  `GT_Timer_Ctrl` is a scratch DB too: `--write` sets and clears its `Start`,
+  which runs the timer briefly. `GT_Timer_Opt` is read-only: it holds its
+  start values while `Start` is false, and a read taken while `Start` is set
+  shows its ET, IN and Q as `FAIL`, and `GT_Timer_Ctrl`'s `Elapsed` and
+  `Done` too, since the OB copies ET and Q there.
 - Enabling PUT/GET (needed for python-snap7) lets anyone on the network read
   and write the PLC without a password. Do that only on an isolated test
   network.
@@ -62,6 +67,7 @@ sources/                      TIA Portal sources (generated; CRLF line endings)
   22_unicode.db               GT_Unicode_Opt/_Std                 (UTF-8 with BOM)
   30_time.db                  GT_Time_Opt/_Std
   31_time_s7-1500.db          GT_Time1500_Opt/_Std                (S7-1500 only)
+  32_iec_timer.scl            GT_Timer_Ctrl, GT_Timer_Opt (a DB of type IEC_TIMER) and OB GT_Timer_Cycle, which runs it
   40_arrays.db                GT_Array_Opt/_Std
   50_structs.db               GT_Struct_Opt/_Std
   51_udt_db.db                GT_UdtDb_Opt/_Std (DBs of type GT_UDT_Sample)
@@ -105,8 +111,10 @@ uv run python -m groundtruth.generate
 | `GT_Unicode` | 24 / 25 | both | non-ASCII CHAR (`ä`), WCHAR (`€`, `Ω`), STRING (Latin-1), WSTRING (Latin-1, `€`, Greek, CJK) |
 | `GT_Time` | 30 / 31 | both | TIME (min, max, negative), DATE (min, max), TIME_OF_DAY, DTL (1970, 2262, a normal date) |
 | `GT_Time1500` | 32 / 33 | S7-1500 | S5TIME (all time bases), LTIME (min, max), LTOD, DATE_AND_TIME (1990, 2089), LDT (1970, 2262) |
+| `GT_Timer_Opt` | 34 | both | a DB of the system type IEC_TIMER (optimized only): PT, ET, IN and Q, with PT = `T#3S_250MS`. Its own program cycle OB, `GT_Timer_Cycle`, runs it as a TON with IN := `GT_Timer_Ctrl.Start`, so that its IN, ET and Q change. Set `GT_Timer_Ctrl.Start` to see IN and ET change, and Q after 3.25 s |
+| `GT_Timer_Ctrl` | 35 | both | drives `GT_Timer_Opt` (optimized only): `Start` is its IN, `Done` and `Elapsed` get its Q and ET |
 | `GT_Array` | 40 / 41 | both | 1-D, 2-D and 3-D arrays, lower bounds 5 and -2, arrays of BOOL (1-D and 2-D), BYTE, CHAR, STRING, WSTRING, TIME, an inline struct and a UDT (1-D and 2-D) |
-| `GT_Struct` | 50 / 51 | both | three nesting levels of STRUCT, UDTs with partly overridden defaults, a UDT nested in a UDT, a struct holding a UDT and an array |
+| `GT_Struct` | 50 / 51 | both | three nesting levels of STRUCT, UDTs with partly overridden defaults, a UDT nested in a UDT, a struct holding a UDT and an array, a struct of ten BOOLs |
 | `GT_UdtDb` | 52 / 53 | both | a DB declared of the UDT `GT_UDT_Sample` |
 | `GT_FB_Counter_DB` | 60 | both | instance DB of `GT_FB_Counter` (optimized only): inputs, outputs and statics, FB defaults and instance overrides |
 | `GT_FB_Alarm_DB` | 61 | S7-1500 | instance DB of `GT_FB_Alarm`, which holds the Program_Alarm |
@@ -145,7 +153,7 @@ slightly between versions.
 3. **Add the sources.** In the project tree, open *PLC > External source files
    > Add new external file* and add the files you need, in this order:
    - all CPUs: `00_udts.udt`, `01_e2e_dbs.db`, `10_elementary.db`,
-     `20_strings.db`, `21_chars.db`, `22_unicode.db`, `30_time.db`,
+     `20_strings.db`, `21_chars.db`, `22_unicode.db`, `30_time.db`, `32_iec_timer.scl`,
      `40_arrays.db`, `50_structs.db`, `51_udt_db.db`, `60_fb_counter.scl`,
      `90_scratch.db`;
    - S7-1500 only: `11_elementary_s7-1500.db`, `12_system_types_s7-1500.db`, `31_time_s7-1500.db`,
@@ -161,8 +169,9 @@ slightly between versions.
    number of each row). At minimum, `Read_only` must be DB1 and `Data_block_2`
    DB2.
 6. **Call the FCs.** In the Main OB (OB1), call `"GT_Cyclic"` and, on an
-   S7-1500, `"GT_Cyclic_1500"`. The sources deliberately contain no OB, so
-   your OB1 stays as it is.
+   S7-1500, `"GT_Cyclic_1500"`. The sources deliberately contain no OB1, so
+   your OB1 stays as it is. `32_iec_timer.scl` brings its own program cycle OB,
+   `GT_Timer_Cycle`; give it a free number (123 or higher) if TIA asks.
 7. **Alarm texts (S7-1500).** Open `GT_FB_Alarm`. In the alarm editor (*PLC
    alarms > Program alarms*), give `TestAlarm` the alarm text
    `GT test alarm, value @1%d@ [en-US]`, with the associated value 1
@@ -246,7 +255,7 @@ What it checks:
   does not bring the original value back is an `ERROR` row.
 - **Comments (`--comments`, s7commplus).** The comments `get_comments()`
   reads are compared with `{member} [{language}]` for every declared member
-  of the `GT_` DBs, in each `--comment-language` (default `en-US`, the
+  of the `GT_` DBs (`GT_Timer_Opt` declares none), in each `--comment-language` (default `en-US`, the
   generator's default). Array elements are checked through their array's
   comment, so a project that also comments single elements still passes.
 
@@ -461,6 +470,20 @@ These are the constructs least certain to import cleanly. Fix them in
   TIA may tie the access mode to something else.
 - **Instance DB from source**, with start values for FB members, and
   `VAR_OUTPUT` defaults.
+- **A DB of a system type** (`32_iec_timer.scl`): the type line is `IEC_TIMER`
+  unquoted, as SCL writes system types in declarations, and `PT := T#3S_250MS;`
+  is set after `BEGIN`. No TIA export of such a DB was at hand to copy. TIA V21
+  imported it into the system blocks, and left it out of the download while
+  nothing called it. If the import refuses it, create the DB by hand (*Add new
+  block > Data block*, type `IEC_TIMER`, optimized, number 34) and set PT's
+  start value.
+- **The timer OB** in `32_iec_timer.scl`: a second program cycle OB from source (a
+  test project imported one the same way on an S7-1500 FW V2.9), and the call
+  `"GT_Timer_Opt".TON(IN := "GT_Timer_Ctrl".Start, PT := "GT_Timer_Opt".PT, Q => ..., ET => ...);`.
+  A first version fed the timer its own IN: TIA V21 compiled it, but the timer
+  never started, because a TON starts on a rising edge of IN against the IN it
+  stored. A second one left Q and ET unconnected: the timer started (RU, IN,
+  ST), but its ET and Q never moved on an S7-1500 FW V2.9.
 - **Program_Alarm** declared as a multi-instance with
   `{InstructionName := 'Program_Alarm'; LibVersion := '1.0'}`. The library
   version may differ in V21. `SD_1` reads a member of a non-optimized DB.

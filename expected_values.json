@@ -3398,6 +3398,112 @@
    ]
   },
   {
+   "name": "GT_Timer_Ctrl",
+   "family": "GT_Timer",
+   "kind": "global DB",
+   "variant": "optimized",
+   "optimized": true,
+   "role": "scratch",
+   "recommended_number": 35,
+   "requires": [
+    "S7-1200 V4.0",
+    "S7-1200",
+    "S7-1500 V1.8",
+    "S7-1500"
+   ],
+   "source": "sources/32_iec_timer.scl",
+   "title": "Start starts GT_Timer_Opt: IN while it times, Q after PT. Done and Elapsed get its Q and ET.",
+   "leaves": [
+    {
+     "path": "GT_Timer_Ctrl.Start",
+     "member": "Start",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB",
+     "write_test": {
+      "value": true,
+      "raw_hex": "01"
+     }
+    },
+    {
+     "path": "GT_Timer_Ctrl.Done",
+     "member": "Done",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Timer_Ctrl.Elapsed",
+     "member": "Elapsed",
+     "datatype": "TIME",
+     "literal": "T#0MS",
+     "value": 0,
+     "raw_hex": "00000000",
+     "start_value_from": "DB"
+    }
+   ]
+  },
+  {
+   "name": "GT_Timer_Opt",
+   "family": "GT_Timer",
+   "kind": "system type DB",
+   "variant": "optimized",
+   "optimized": true,
+   "role": "read-only",
+   "recommended_number": 34,
+   "requires": [
+    "S7-1200 V4.0",
+    "S7-1200",
+    "S7-1500 V1.8",
+    "S7-1500"
+   ],
+   "source": "sources/32_iec_timer.scl",
+   "title": "A DB of the system type IEC_TIMER. GT_Timer_Cycle runs it as a TON with IN := GT_Timer_Ctrl.Start and its own PT.",
+   "type_name": "IEC_TIMER",
+   "leaves": [
+    {
+     "path": "GT_Timer_Opt.PT",
+     "member": "PT",
+     "datatype": "TIME",
+     "literal": "T#3S_250MS",
+     "value": 3250,
+     "raw_hex": "00000cb2",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Timer_Opt.ET",
+     "member": "ET",
+     "datatype": "TIME",
+     "literal": "T#0MS",
+     "value": 0,
+     "raw_hex": "00000000",
+     "start_value_from": "type default"
+    },
+    {
+     "path": "GT_Timer_Opt.IN",
+     "member": "IN",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "type default"
+    },
+    {
+     "path": "GT_Timer_Opt.Q",
+     "member": "Q",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "type default"
+    }
+   ]
+  },
+  {
    "name": "GT_Array_Opt",
    "family": "GT_Array",
    "kind": "global DB",
@@ -5550,6 +5656,96 @@
      "value": true,
      "raw_hex": "01",
      "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Struct_Opt.Flags.F0",
+     "member": "F0",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Struct_Opt.Flags.F1",
+     "member": "F1",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Struct_Opt.Flags.F2",
+     "member": "F2",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Struct_Opt.Flags.F3",
+     "member": "F3",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Struct_Opt.Flags.F4",
+     "member": "F4",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Struct_Opt.Flags.F5",
+     "member": "F5",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Struct_Opt.Flags.F6",
+     "member": "F6",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Struct_Opt.Flags.F7",
+     "member": "F7",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Struct_Opt.Flags.F8",
+     "member": "F8",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB"
+    },
+    {
+     "path": "GT_Struct_Opt.Flags.F9",
+     "member": "F9",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB"
     }
    ]
   },
@@ -5569,7 +5765,7 @@
    ],
    "source": "sources/50_structs.db",
    "title": "Nested structs and UDTs; UDT defaults as start values.",
-   "size": 99,
+   "size": 102,
    "leaves": [
     {
      "path": "GT_Struct_Std.Outer.A",
@@ -5905,6 +6101,126 @@
      "start_value_from": "DB",
      "byte_offset": 98,
      "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_Std.Flags.F0",
+     "member": "F0",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 100,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_Std.Flags.F1",
+     "member": "F1",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB",
+     "byte_offset": 100,
+     "bit": 1,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_Std.Flags.F2",
+     "member": "F2",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB",
+     "byte_offset": 100,
+     "bit": 2,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_Std.Flags.F3",
+     "member": "F3",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 100,
+     "bit": 3,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_Std.Flags.F4",
+     "member": "F4",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 100,
+     "bit": 4,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_Std.Flags.F5",
+     "member": "F5",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 100,
+     "bit": 5,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_Std.Flags.F6",
+     "member": "F6",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB",
+     "byte_offset": 100,
+     "bit": 6,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_Std.Flags.F7",
+     "member": "F7",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 100,
+     "bit": 7,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_Std.Flags.F8",
+     "member": "F8",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB",
+     "byte_offset": 101,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_Std.Flags.F9",
+     "member": "F9",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 101,
+     "bit": 1,
      "size": 1
     }
    ]
@@ -11615,7 +11931,7 @@
    ],
    "source": "sources/s7-300/50_structs.db",
    "title": "Nested structs and UDTs; UDT defaults as start values. S7-300 variant: standard access and the classic STEP 7 types only.",
-   "size": 51,
+   "size": 54,
    "leaves": [
     {
      "path": "GT_Struct_300_Std.Outer.A",
@@ -11819,6 +12135,126 @@
      "start_value_from": "DB",
      "byte_offset": 50,
      "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_300_Std.Flags.F0",
+     "member": "F0",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 52,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_300_Std.Flags.F1",
+     "member": "F1",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB",
+     "byte_offset": 52,
+     "bit": 1,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_300_Std.Flags.F2",
+     "member": "F2",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB",
+     "byte_offset": 52,
+     "bit": 2,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_300_Std.Flags.F3",
+     "member": "F3",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 52,
+     "bit": 3,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_300_Std.Flags.F4",
+     "member": "F4",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 52,
+     "bit": 4,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_300_Std.Flags.F5",
+     "member": "F5",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 52,
+     "bit": 5,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_300_Std.Flags.F6",
+     "member": "F6",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB",
+     "byte_offset": 52,
+     "bit": 6,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_300_Std.Flags.F7",
+     "member": "F7",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 52,
+     "bit": 7,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_300_Std.Flags.F8",
+     "member": "F8",
+     "datatype": "BOOL",
+     "literal": "FALSE",
+     "value": false,
+     "raw_hex": "00",
+     "start_value_from": "DB",
+     "byte_offset": 53,
+     "bit": 0,
+     "size": 1
+    },
+    {
+     "path": "GT_Struct_300_Std.Flags.F9",
+     "member": "F9",
+     "datatype": "BOOL",
+     "literal": "TRUE",
+     "value": true,
+     "raw_hex": "01",
+     "start_value_from": "DB",
+     "byte_offset": 53,
+     "bit": 1,
      "size": 1
     }
    ]

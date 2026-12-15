@@ -199,7 +199,7 @@ class Block:
     source: str
     role: str = "read-only"
     kind: str = "global DB"
-    type_name: str | None = None  # the UDT or FB a typed DB is declared of
+    type_name: str | None = None  # the UDT, FB or system type a typed DB is declared of
     title: str = ""
     notes: list[str] = field(default_factory=list)
     classic: bool = False  # an S7-300 block: classic STL source and literals

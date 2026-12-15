@@ -46,8 +46,8 @@
    "required": ["name", "kind", "optimized", "role", "recommended_number", "requires", "source", "leaves"],
    "properties": {
     "name": {"type": "string"},
-    "family": {"type": "string", "description": "Groups the optimized (_Opt) and standard (_Std) variant of one category"},
-    "kind": {"enum": ["global DB", "UDT DB", "instance DB"]},
+    "family": {"type": "string", "description": "Groups the blocks of one category: its optimized (_Opt) and standard (_Std) variant, or blocks that work together (GT_Timer)"},
+    "kind": {"enum": ["global DB", "UDT DB", "instance DB", "system type DB"]},
     "variant": {"enum": ["optimized", "standard"]},
     "optimized": {"type": "boolean"},
     "role": {"enum": ["read-only", "scratch", "alarm"], "description": "Only scratch DBs may be written"},
@@ -55,7 +55,7 @@
     "requires": {"$ref": "#/$defs/requires"},
     "source": {"type": "string"},
     "title": {"type": "string"},
-    "type_name": {"type": "string", "description": "The UDT or FB a typed DB is declared of"},
+    "type_name": {"type": "string", "description": "The UDT, FB or system type a typed DB is declared of"},
     "size": {"type": "integer", "minimum": 0, "description": "Bytes of a non-optimized DB"},
     "leaves": {"type": "array", "items": {"$ref": "#/$defs/leaf"}}
    },

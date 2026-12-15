@@ -220,11 +220,12 @@ def expected_comments(blocks: Sequence[dict[str, Any]], languages: Sequence[str]
     The sources comment each declared member with its own name and the language
     tag. Array elements carry their array's comment, so the paths have no
     indices (``GT_Array_Std.StructArr.Id``), the names comments are keyed by.
-    The e2e DBs (``Read_only``, ``Data_block_2``) have no comments.
+    The e2e DBs (``Read_only``, ``Data_block_2``) have no comments, and the members
+    of a DB of a system type carry whatever comment the system type has.
     """
     out: dict[str, dict[str, str]] = {}
     for block in blocks:
-        if not block["name"].startswith("GT_"):
+        if not block["name"].startswith("GT_") or block["kind"] == "system type DB":
             continue
         for leaf in block["leaves"]:
             parts = _INDEX.sub("", leaf["path"]).split(".")
