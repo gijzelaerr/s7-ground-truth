@@ -2,7 +2,7 @@
 
 A small TIA Portal project for testing S7 client libraries
 ([python-snap7](https://github.com/gijzelaerr/python-snap7),
-[s7commplus](https://github.com/gijzelaerr/s7commplus) and others) against real
+[s7commplus](https://github.com/gijzelaerr/s7commplus-python) and others) against real
 PLCs, plus the values those PLCs should return.
 
 Contributors test against different PLCs. If everyone downloads the same blocks,
@@ -551,18 +551,24 @@ This project is one of a family of open-source Siemens S7 libraries and tools:
 
 **Classic S7 (S7-300/400, and PUT/GET on S7-1200/1500)**
 
-- [python-snap7](https://github.com/gijzelaerr/python-snap7): pure Python client, server emulator and tools.
-- [lean-s7](https://github.com/gijzelaerr/lean-s7): Lean 4 implementation with machine-checked codec properties and a language-neutral conformance corpus.
+- [python-snap7](https://github.com/gijzelaerr/python-snap7): Python client, server emulator and tools (`pip install python-snap7`).
+- [s7-lean](https://github.com/gijzelaerr/s7-lean): Lean 4 implementation with machine-checked codec properties; its conformance corpus checks python-snap7.
 
 **S7CommPlus (S7-1200/1500)**
 
-- [s7commplus](https://github.com/gijzelaerr/s7commplus-python): Python client and server emulator (`pip install s7commplus`); the behavioural reference for the other implementations.
-- [s7commplus-lean](https://github.com/gijzelaerr/s7commplus-lean): Lean 4 implementation with machine-checked codec properties; its conformance corpus checks the ports below.
+- [s7commplus-python](https://github.com/gijzelaerr/s7commplus-python): Python client and server emulator (`pip install s7commplus`); the behavioural reference for the other implementations.
+- [s7commplus-lean](https://github.com/gijzelaerr/s7commplus-lean): Lean 4 implementation with machine-checked codec properties; its conformance corpus checks the other implementations.
 - [s7commplus-c](https://github.com/gijzelaerr/s7commplus-c): C11 client with a header-only C++17 wrapper.
 - [s7commplus-go](https://github.com/gijzelaerr/s7commplus-go): Go client.
 - [s7commplus-rust](https://github.com/gijzelaerr/s7commplus-rust): Rust client.
 - [s7commplus-java](https://github.com/gijzelaerr/s7commplus-java): Java client.
 
-**Applications and test material**
+**Applications, research and test material**
 
-- [ha-s7](https://github.com/gijzelaerr/ha-s7): Home Assistant integration built on python-snap7 and s7commplus.
+- [ha-s7](https://github.com/gijzelaerr/ha-s7): Home Assistant integration built on python-snap7 and s7commplus-python.
+- [s7commplus-research](https://github.com/gijzelaerr/s7commplus-research): Research behind the V1 SessionKey implementation of s7commplus-python.
+
+## License
+
+MIT; see [LICENSE](LICENSE). Siemens, S7, SIMATIC and TIA Portal are trademarks of Siemens AG.
+This project is not affiliated with or endorsed by Siemens.
